@@ -51,7 +51,7 @@ const T = EN ? {
   simOut: "per night for 2 guests", simRange: (a, b) => `80% of similar listings: €${a} to €${b}`,
   simHint: "Click on the map to move the listing.",
   around: "See the surroundings", back: "Back to the offers map",
-  warn: "<strong>Today's map, not 2019's.</strong> The position is approximate: Airbnb shifts listings by a few hundred metres (circle of 300 m).",
+  warn: "<strong>Today's map, not 2019's.</strong> The position is approximate: Airbnb shifts listings by a few hundred metres (circle of 300 m). Click an icon to see what it is.",
 } : {
   round: (i, n) => `Rodada ${i} de ${n}`,
   entire: "Casa ou apartamento inteiro", private: "Quarto privado",
@@ -84,7 +84,7 @@ const T = EN ? {
   simOut: "por noite para 2 pessoas", simRange: (a, b) => `80% dos anúncios parecidos: de € ${a} a € ${b}`,
   simHint: "Clique no mapa para mudar o anúncio de lugar.",
   around: "Ver arredores", back: "Voltar ao mapa de anúncios",
-  warn: "<strong>Mapa de hoje, não de 2019.</strong> A posição é aproximada: o Airbnb desloca os anúncios em algumas centenas de metros (círculo de 300 m).",
+  warn: "<strong>Mapa de hoje, não de 2019.</strong> A posição é aproximada: o Airbnb desloca os anúncios em algumas centenas de metros (círculo de 300 m). Clique num ícone para ver o que é.",
 };
 
 // ---------- helpers ----------
@@ -211,6 +211,47 @@ function loadMapLibre() {
 // styles (positron, dark) leave them out, so the street map always uses liberty.
 const styleUrl = () => "https://tiles.openfreemap.org/styles/liberty";
 
+
+// OpenMapTiles POI subclasses -> readable category, so a name like "Krishna" says what it is.
+// OpenStreetMap has no store size; supermarket vs convenience is the closest proxy.
+const POI = {
+  supermarket: ["supermercado", "supermarket"], convenience: ["mercadinho / loja de conveniência", "convenience store"],
+  grocery: ["mercearia", "grocery"], greengrocer: ["hortifrúti", "greengrocer"], bakery: ["padaria", "bakery"],
+  butcher: ["açougue", "butcher"], deli: ["delicatéssen", "deli"], kiosk: ["banca / quiosque", "kiosk"],
+  restaurant: ["restaurante", "restaurant"], cafe: ["café", "café"], bar: ["bar", "bar"], pub: ["pub", "pub"],
+  fast_food: ["lanchonete / fast food", "fast food"], ice_cream: ["sorveteria", "ice cream"], nightclub: ["balada", "nightclub"],
+  pharmacy: ["farmácia", "pharmacy"], chemist: ["drogaria", "chemist"], hospital: ["hospital", "hospital"],
+  clinic: ["clínica", "clinic"], doctors: ["consultório médico", "doctors"], dentist: ["dentista", "dentist"],
+  hotel: ["hotel", "hotel"], hostel: ["albergue", "hostel"], guest_house: ["pousada", "guest house"],
+  museum: ["museu", "museum"], attraction: ["atração turística", "tourist attraction"], viewpoint: ["mirante", "viewpoint"],
+  theatre: ["teatro", "theatre"], cinema: ["cinema", "cinema"], gallery: ["galeria", "gallery"], artwork: ["obra de arte", "artwork"],
+  monument: ["monumento", "monument"], memorial: ["memorial", "memorial"], castle: ["castelo", "castle"],
+  place_of_worship: ["templo / igreja", "place of worship"], park: ["parque", "park"], playground: ["parquinho", "playground"],
+  bank: ["banco", "bank"], atm: ["caixa eletrônico", "ATM"], post_office: ["correio", "post office"],
+  school: ["escola", "school"], kindergarten: ["creche", "kindergarten"], university: ["universidade", "university"],
+  library: ["biblioteca", "library"], clothes: ["loja de roupas", "clothes shop"], shoes: ["sapataria", "shoe shop"],
+  mobile_phone: ["loja de celulares", "phone shop"], electronics: ["eletrônicos", "electronics"], hairdresser: ["cabeleireiro", "hairdresser"],
+  beauty: ["salão de beleza", "beauty salon"], books: ["livraria", "bookshop"], alcohol: ["loja de bebidas", "liquor store"],
+  wine: ["loja de vinhos", "wine shop"], laundry: ["lavanderia", "laundry"], bicycle: ["bicicletaria", "bike shop"],
+  bicycle_rental: ["aluguel de bicicletas", "bike rental"], car_rental: ["aluguel de carros", "car rental"], fuel: ["posto de gasolina", "fuel station"],
+  parking: ["estacionamento", "parking"], station: ["estação", "station"], subway: ["metrô", "metro"], tram_stop: ["parada de bonde", "tram stop"],
+  bus_stop: ["ponto de ônibus", "bus stop"], halt: ["parada de trem", "train stop"], department_store: ["loja de departamentos", "department store"],
+  mall: ["shopping", "shopping centre"], marketplace: ["feira / mercado público", "marketplace"], gift: ["loja de presentes", "gift shop"],
+  florist: ["floricultura", "florist"], optician: ["ótica", "optician"], furniture: ["móveis", "furniture"], hardware: ["ferragens", "hardware"],
+  doityourself: ["material de construção", "DIY store"], toys: ["brinquedos", "toys"], sports: ["artigos esportivos", "sports shop"],
+  jewelry: ["joalheria", "jewellery"], tobacco: ["tabacaria", "tobacconist"], travel_agency: ["agência de viagens", "travel agency"],
+  police: ["polícia", "police"], townhall: ["prefeitura", "town hall"], embassy: ["embaixada", "embassy"], fitness_centre: ["academia", "gym"],
+};
+const CLASS_FALLBACK = { shop: ["loja", "shop"], food: ["alimentação", "food"], grocery: ["mercearia", "grocery"], lodging: ["hospedagem", "lodging"],
+  railway: ["estação de trem", "railway station"], bus: ["ônibus", "bus"], attraction: ["atração", "attraction"], cafe: ["café", "café"],
+  restaurant: ["restaurante", "restaurant"], fast_food: ["fast food", "fast food"], bar: ["bar", "bar"], beer: ["cervejaria", "brewery"],
+  hospital: ["saúde", "health"], school: ["educação", "education"], college: ["educação", "education"], place_of_worship: ["templo / igreja", "place of worship"] };
+function poiCategory(p) {
+  const hit = POI[p.subclass] || CLASS_FALLBACK[p.class] || CLASS_FALLBACK[p.subclass];
+  if (hit) return hit[EN ? 1 : 0];
+  return (p.subclass || p.class || "").replace(/_/g, " ");
+}
+
 // 64-point polygon approximating a circle of r metres around [lng, lat].
 function circle(lng, lat, r) {
   const pts = [];
@@ -254,6 +295,18 @@ function streetMap(container) {
             cooperativeGestures: true, attributionControl: { compact: true } });
           map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
           map.on("style.load", addLayers);
+          // Click (or tap) on an icon: name + translated category.
+          const popup = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: "240px", className: "popup-poi" });
+          const poisAt = (pt) => map.queryRenderedFeatures([[pt.x - 6, pt.y - 6], [pt.x + 6, pt.y + 6]])
+            .filter((f) => f.sourceLayer === "poi" && f.properties.name);
+          map.on("mousemove", (e) => { map.getCanvas().style.cursor = poisAt(e.point).length ? "pointer" : ""; });
+          map.on("click", (e) => {
+            const f = poisAt(e.point)[0];
+            if (!f) return;
+            const p = f.properties;
+            const local = p.name_en && p.name_en !== p.name && EN ? ` (${p.name_en})` : "";
+            popup.setLngLat(e.lngLat).setHTML(`<strong>${p.name}${local}</strong><br><span>${poiCategory(p)}</span>`).addTo(map);
+          });
         } else {
           map.jumpTo({ center: [listing.lng, listing.lat], zoom: 16 });
           map.resize();
@@ -293,13 +346,22 @@ function game() {
   const ruas = streetMap(el("ruas"));
   window.__streetMaps = (window.__streetMaps || []).concat(ruas);
   let streets = false;
-  el("aviso").innerHTML = T.warn;
+  el("aviso").innerHTML = `<span>${T.warn}</span><button type="button" class="fechar" aria-label="${EN ? "Close" : "Fechar"}">×</button>`;
+  el("aviso").querySelector(".fechar").addEventListener("click", () => { el("aviso").hidden = true; });
+  el("aviso").addEventListener("transitionend", () => { if (el("aviso").classList.contains("saindo")) el("aviso").hidden = true; });
   function setStreets(on) {
     streets = on;
     el("ruas-box").hidden = !on; el("mapa").hidden = on;
     el("arredores").textContent = on ? T.back : T.around;
     el("arredores").setAttribute("aria-pressed", String(on));
-    if (on) ruas.show(rounds[i]).catch(() => { el("ruas").textContent = "…"; });
+    if (on) {
+      ruas.show(rounds[i]).catch(() => { el("ruas").textContent = "…"; });
+      // The warning shows for a few seconds and can be closed; a short note stays under the map.
+      const av = el("aviso");
+      av.hidden = false; av.classList.remove("saindo");
+      clearTimeout(av._t);
+      av._t = setTimeout(() => av.classList.add("saindo"), 5000);
+    }
   }
   el("arredores").addEventListener("click", () => setStreets(!streets));
   // Tick labels under the slider at their real (log) positions.

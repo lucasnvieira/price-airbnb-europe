@@ -352,3 +352,9 @@ pre, code { font-variant-ligatures: none; }
 .link-externo { font-size: 0.85rem; }
 .centro-halo { stroke: var(--fundo); stroke-width: 5; fill: none; stroke-linecap: round; }
 .rotulo-centro { paint-order: stroke; stroke: var(--fundo); stroke-width: 3px; stroke-linejoin: round; fill: var(--texto); }
+.aviso-mapa { display: flex; gap: 0.5rem; align-items: flex-start; transition: opacity 0.6s ease; }
+.aviso-mapa.saindo { opacity: 0; }
+.aviso-mapa .fechar { flex: none; border: 0; background: transparent; color: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0 0.1rem; }
+.popup-poi .maplibregl-popup-content { font-family: var(--fonte-texto); font-size: 0.85rem; line-height: 1.4; color: #1b1f27; padding: 0.5rem 1.6rem 0.5rem 0.7rem; border-radius: var(--raio); }
+.popup-poi .maplibregl-popup-content span { color: #5e6573; }
+.popup-poi .maplibregl-popup-close-button { font-size: 1rem; padding: 0 0.4rem; }
