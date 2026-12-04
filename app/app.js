@@ -45,7 +45,7 @@ const T = EN ? {
   distKm: "km from the centre", eur: (v) => `€${v}`,
   distOnly: "distance only", withAttr: "with attraction and restaurant indices",
   dumbLabel: "Price change when the distance from the centre doubles, with and without attraction indices",
-  effects: { weekend: "Weekend stay", superhost: "Superhost", cleanliness_rating: "+1 cleanliness point", guest_satisfaction_overall: "+10 rating points",
+  effects: { weekend: "Weekend stay", superhost: "Superhost", cleanliness_rating: "+0.5 star in cleanliness", guest_satisfaction_overall: "+0.5 star in rating",
     multi: "Host with 2 to 4 listings", biz: "Host with 5+ listings", bedrooms: "+1 bedroom", person_capacity: "+1 guest", private: "Private room instead of entire home" },
   effLabel: "Effect on price of each characteristic, holding the others fixed, with 95% confidence interval",
   simOut: "per night", simRange: (a, b) => `80% of similar listings: €${a} to €${b}`,
@@ -82,7 +82,7 @@ const T = EN ? {
   distKm: "km do centro", eur: (v) => `€ ${v}`,
   distOnly: "só a distância", withAttr: "com os índices de atrações e restaurantes",
   dumbLabel: "Variação do preço quando a distância do centro dobra, com e sem os índices de atrações",
-  effects: { weekend: "Estadia no fim de semana", superhost: "Superhost", cleanliness_rating: "+1 ponto de limpeza", guest_satisfaction_overall: "+10 pontos de nota",
+  effects: { weekend: "Estadia no fim de semana", superhost: "Superhost", cleanliness_rating: "+0,5 estrela na limpeza", guest_satisfaction_overall: "+0,5 estrela na nota",
     multi: "Anfitrião com 2 a 4 anúncios", biz: "Anfitrião com 5+ anúncios", bedrooms: "+1 quarto", person_capacity: "+1 hóspede", private: "Quarto privado em vez de imóvel inteiro" },
   effLabel: "Efeito de cada característica no preço, com as outras fixas, e intervalo de confiança de 95%",
   simOut: "por noite", simRange: (a, b) => `80% dos anúncios parecidos: de € ${a} a € ${b}`,
@@ -410,8 +410,8 @@ function game() {
       [T.rooms, L.bed === 0 ? T.studio : String(L.bed)],
       [T.centre, T.km(L.dist)],
       [T.metro, T.km(L.metro)],
-      [T.rating, `${L.rating}/100`],
-      [T.clean, `${L.clean}/10`],
+      [T.rating, `${num(L.rating / 20, 2)} ★`],
+      [T.clean, `${num(L.clean / 2, 1)} ★`],
       [T.superhost, L.superhost ? T.yes : T.no],
       [T.host, T.hostKinds[L.host]],
       [T.stay, T.stay2(L.weekend)],
@@ -695,7 +695,7 @@ function simulator() {
       ` · ${T.centre}: ${T.km(L[2])}`;
   }
   citySel.addEventListener("change", () => { state.city = citySel.value; state.loc = centreLoc(state.city); drawMap(); compute(); });
-  const bind = (sel, key, parse = Number) => q(sel).addEventListener("input", (e) => { state[key] = parse(e.target.value); if (sel === "#sim-nota") q("#sim-nota-v").textContent = e.target.value; compute(); });
+  const bind = (sel, key, parse = Number) => q(sel).addEventListener("input", (e) => { state[key] = parse(e.target.value); if (sel === "#sim-nota") q("#sim-nota-v").textContent = `${num(e.target.value / 20, 2)} ★`; compute(); });
   bind("#sim-tipo", "private"); bind("#sim-cap", "cap"); bind("#sim-quartos", "bed"); bind("#sim-limpeza", "clean");
   bind("#sim-nota", "rating"); bind("#sim-anfitriao", "host"); bind("#sim-dia", "weekend");
   q("#sim-super").addEventListener("change", (e) => { state.superhost = e.target.checked ? 1 : 0; compute(); });

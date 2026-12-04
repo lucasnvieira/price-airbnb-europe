@@ -11,7 +11,7 @@ Um laboratório de visualização em formato de jogo. Você vê sete anúncios r
 - **Cidade e tipo de quarto explicam metade do preço.** Num modelo por cidade avaliado fora da amostra, a cidade explica 28,0% da variação do logaritmo do preço, e o tipo de quarto acrescenta 24,3 pontos. Tamanho e localização somam cerca de 8 pontos cada. O modelo completo explica 69,9% e erra 19,2% na mediana.
 - **Um modelo mais flexível ganha pouco.** Um gradient boosting com as mesmas variáveis e as coordenadas chega a 73,6% e 17,3% de erro mediano.
 - **O que se paga é a vizinhança, não o quilômetro até o centro.** Dobrar a distância do centro reduz o preço entre 4,9% (Lisboa) e 18,0% (Atenas). Com os índices de atrações e restaurantes no modelo, esse efeito some em Amsterdã, Paris e Londres.
-- **Fim de semana, superhost e notas quase não mudam o preço.** Fim de semana: +3,0%. Superhost: +1,4%. Dez pontos a mais na nota: +0,8%, porque 76,9% das ofertas têm nota 90 ou mais. Anfitriões com 5 ou mais imóveis cobram 11,6% a mais.
+- **Fim de semana, superhost e notas quase não mudam o preço.** Fim de semana: +3,0%. Superhost: +1,4%. Meia estrela a mais na nota: +0,8%, porque 76,9% das ofertas têm 4,5 estrelas ou mais (a base guarda a nota de 20 a 100, ou seja, estrelas × 20). Anfitriões com 5 ou mais imóveis cobram 11,6% a mais.
 - **A cópia da base no Kaggle está alterada.** Comparada com os arquivos originais, ela tem os preços multiplicados por fatores de 0,1 a 3,9 e a proporção de superhosts invertida. O projeto usa os arquivos originais.
 
 Todos os números saem de [`analysis/numbers.md`](analysis/numbers.md), gerado pelo próprio código.
@@ -82,7 +82,7 @@ A visualization lab in the form of a game. You see seven real listings from diff
 - **City and room type explain half of the price.** In a per-city model evaluated out of sample, the city explains 28.0% of the variation in log price and room type adds 24.3 points. Size and location add about 8 points each. The full model explains 69.9% with a median error of 19.2%.
 - **A more flexible model gains little.** Gradient boosting with the same variables plus coordinates reaches 73.6% and a 17.3% median error.
 - **Guests pay for the neighbourhood, not for the kilometre to the centre.** Doubling the distance from the centre cuts the price by 4.9% (Lisbon) to 18.0% (Athens). With the attraction and restaurant indices in the model, that effect disappears in Amsterdam, Paris and London.
-- **Weekends, superhosts and ratings barely move the price.** Weekend: +3.0%. Superhost: +1.4%. Ten more rating points: +0.8%, because 76.9% of offers are rated 90 or more. Hosts with 5 or more properties charge 11.6% more.
+- **Weekends, superhosts and ratings barely move the price.** Weekend: +3.0%. Superhost: +1.4%. Half a star more in rating: +0.8%, because 76.9% of offers have 4.5 stars or more (the data stores the rating from 20 to 100, that is, stars × 20). Hosts with 5 or more properties charge 11.6% more.
 - **The Kaggle copy of the data is altered.** Compared with the original files, its prices are multiplied by factors from 0.1 to 3.9 and the share of superhosts is inverted. The project uses the original files.
 
 **Methods:** hedonic price regression (Rosen, 1974) per city with the variables of the original article, 5-fold cross-validation grouped by listing (the same listing appears in the weekday and weekend searches), gradient boosting as a benchmark, Moran's I of the residuals (0.04 to 0.21, p ≤ 0.003; spatial models are not re-estimated, so location effects are read as associations).

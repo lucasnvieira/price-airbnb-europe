@@ -160,7 +160,7 @@ modelo <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="t
         <ul>
           <li><strong>Fim de semana: +3,0%.</strong> A mesma estadia de duas noites custa quase o mesmo de sexta a domingo e de terça a quinta.</li>
           <li><strong>Superhost: +1,4%.</strong> O selo indica um anfitrião bem avaliado, mas quase não muda o preço.</li>
-          <li><strong>Nota dos hóspedes: +0,8% a cada 10 pontos.</strong> As notas são infladas: 76,9% das ofertas têm nota 90 ou mais, e a mediana é 95. Uma escala em que quase todos tiram nota alta diz pouco sobre o preço. A limpeza pesa um pouco mais, +3,9% por ponto, mas 88,0% das ofertas têm nota 9 ou 10.</li>
+          <li><strong>Nota dos hóspedes: +0,8% a cada meia estrela.</strong> As notas são infladas: 76,9% das ofertas têm 4,5 estrelas ou mais, e a mediana é 4,75. Uma escala em que quase todos tiram nota alta diz pouco sobre o preço. A limpeza pesa um pouco mais, +3,9% a cada meia estrela, mas 88,0% das ofertas têm 4,5 ou 5 estrelas.</li>
           <li><strong>Anfitrião profissional: +11,6%.</strong> Anúncios de quem tem 5 ou mais imóveis são mais caros, mesmo com tamanho e localização iguais. É o mesmo resultado do artigo original.</li>
         </ul>
         <p>Para comparação, um quarto a mais acrescenta 16,4% ao preço, e um hóspede a mais, 9,2%.</p>
@@ -190,8 +190,8 @@ modelo <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="t
                 <label for="sim-quartos">Quartos</label>
                 <select id="sim-quartos"><option value="0">estúdio</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
                 <label for="sim-limpeza">Limpeza</label>
-                <select id="sim-limpeza"><option>10</option><option>9</option><option>8</option><option>7</option><option>6</option></select>
-                <label for="sim-nota">Nota (<span id="sim-nota-v">95</span>)</label>
+                <select id="sim-limpeza"><option value="10">5,0 ★</option><option value="9">4,5 ★</option><option value="8">4,0 ★</option><option value="7">3,5 ★</option><option value="6">3,0 ★</option></select>
+                <label for="sim-nota">Nota (<span id="sim-nota-v">4,75 ★</span>)</label>
                 <input type="range" id="sim-nota" min="60" max="100" value="95">
                 <label for="sim-anfitriao">Anfitrião</label>
                 <select id="sim-anfitriao"><option value="0">1 anúncio</option><option value="1">2 a 4 anúncios</option><option value="2">5 ou mais anúncios</option></select>
@@ -216,6 +216,7 @@ modelo <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="t
           <div class="tabela-card"><p class="mono">realSum</p><p>preço total de 2 noites para 2 pessoas, com taxas, em euros</p><span>dividido por 2 para mostrar por noite</span></div>
           <div class="tabela-card"><p class="mono">dist, metro_dist</p><p>distância do centro e da estação de metrô mais próxima, em km</p><span>o centro foi recuperado das distâncias, com erro de 1 a 10 m</span></div>
           <div class="tabela-card"><p class="mono">attr_index, rest_index</p><p>índices de atrações e restaurantes calculados pelos autores</p><span>usados em logaritmo, como as distâncias</span></div>
+          <div class="tabela-card"><p class="mono">guest_satisfaction_overall, cleanliness_rating</p><p>nota geral dos hóspedes, de 20 a 100, e nota de limpeza, de 2 a 10</p><span>na página, convertidas para as estrelas do Airbnb (1 a 5): nota&nbsp;÷&nbsp;20 e limpeza&nbsp;÷&nbsp;2</span></div>
         </div>
         <p>Comecei por uma versão da base publicada no Kaggle em 2026. Antes de usar, comparei com os arquivos originais, que também estão num espelho do Hugging Face. As coordenadas e as distâncias são as mesmas, mas os preços não: na cópia, cada preço aparece multiplicado por um fator diferente, de 0,1 a 3,9 (mediana de 1,23). A proporção de superhosts aparece invertida (74,4% em vez de 25,6%), e a relação entre preço e distância do centro fica bem mais forte do que nos dados originais. Por isso, o código baixa os arquivos originais e ignora essa cópia.</p>
       </div>
