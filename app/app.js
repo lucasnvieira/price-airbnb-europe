@@ -50,6 +50,8 @@ const T = EN ? {
   effLabel: "Effect on price of each characteristic, holding the others fixed, with 95% confidence interval",
   simOut: "per night for 2 guests", simRange: (a, b) => `80% of similar listings: €${a} to €${b}`,
   simHint: "Click on the map to move the listing.",
+  around: "See the surroundings", back: "Back to the offers map",
+  warn: "<strong>Today's map, not 2019's.</strong> The position is approximate: Airbnb shifts listings by a few hundred metres (circle of 300 m).",
 } : {
   round: (i, n) => `Rodada ${i} de ${n}`,
   entire: "Casa ou apartamento inteiro", private: "Quarto privado",
@@ -81,6 +83,8 @@ const T = EN ? {
   effLabel: "Efeito de cada característica no preço, com as outras fixas, e intervalo de confiança de 95%",
   simOut: "por noite para 2 pessoas", simRange: (a, b) => `80% dos anúncios parecidos: de € ${a} a € ${b}`,
   simHint: "Clique no mapa para mudar o anúncio de lugar.",
+  around: "Ver arredores", back: "Voltar ao mapa de anúncios",
+  warn: "<strong>Mapa de hoje, não de 2019.</strong> A posição é aproximada: o Airbnb desloca os anúncios em algumas centenas de metros (círculo de 300 m).",
 };
 
 // ---------- helpers ----------
@@ -147,13 +151,16 @@ function cityMap(container, city, listing, { clickable = false, onPick = null } 
     svg("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 1.8, class: "ponto-cidade" }, g);
   }
   const [cx, cy] = P(...DATA.cities[city].center);
-  svg("path", { d: `M${cx - 7},${cy}H${cx + 7}M${cx},${cy - 7}V${cy + 7}`, class: "centro" }, root);
-  svg("text", { x: cx + 9, y: cy - 6, class: "rotulo-mapa" }, root).textContent = T.center;
+  // The listing pin goes under the centre marker, so the centre always stays readable.
+  const pin = svg("g", {}, root);
+  const cross = `M${cx - 7},${cy}H${cx + 7}M${cx},${cy - 7}V${cy + 7}`;
+  svg("path", { d: cross, class: "centro-halo" }, root);
+  svg("path", { d: cross, class: "centro" }, root);
+  svg("text", { x: cx + 9, y: cy - 6, class: "rotulo-mapa rotulo-centro" }, root).textContent = T.center;
   // 1 km scale bar
   const km = P.kmPx;
   svg("path", { d: `M12,${H - 14}h${km}`, class: "escala" }, root);
   svg("text", { x: 12, y: H - 20, class: "rotulo-mapa" }, root).textContent = "1 km";
-  const pin = svg("g", {}, root);
   const place = (lng, lat) => {
     pin.innerHTML = "";
     const [x, y] = P(lng, lat);
@@ -182,6 +189,80 @@ function cityMap(container, city, listing, { clickable = false, onPick = null } 
   return place;
 }
 
+
+// ---------- Street map around the listing (loaded only on the first click) ----------
+// MapLibre GL JS (BSD-3, vendored in app/vendor) with OpenFreeMap tiles: free, no key, no sign-up.
+let mlReady = null;
+function loadMapLibre() {
+  if (!mlReady) {
+    mlReady = new Promise((resolve, reject) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = `${BASE}vendor/maplibre-gl.css`;
+      document.head.appendChild(css);
+      const js = document.createElement("script");
+      js.src = `${BASE}vendor/maplibre-gl.js`;
+      js.onload = resolve; js.onerror = reject;
+      document.head.appendChild(js);
+    });
+  }
+  return mlReady;
+}
+const styleUrl = () => `https://tiles.openfreemap.org/styles/${document.documentElement.dataset.theme === "dark" ? "dark" : "positron"}`;
+
+// 64-point polygon approximating a circle of r metres around [lng, lat].
+function circle(lng, lat, r) {
+  const pts = [];
+  for (let k = 0; k <= 64; k++) {
+    const a = (k / 64) * 2 * Math.PI;
+    pts.push([lng + (r / (111320 * Math.cos(lat * Math.PI / 180))) * Math.cos(a), lat + (r / 110540) * Math.sin(a)]);
+  }
+  return { type: "Feature", geometry: { type: "Polygon", coordinates: [pts] } };
+}
+
+function streetMap(container) {
+  let map = null, current = null;
+  function addLayers() {
+    if (!current) return;
+    const { lng, lat, city } = current;
+    const blue = getComputedStyle(document.documentElement).getPropertyValue("--s-voce").trim() || "#2a78d6";
+    const data = { type: "FeatureCollection", features: [circle(lng, lat, 300),
+      { type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] } }] };
+    if (map.getSource("anuncio")) { map.getSource("anuncio").setData(data); }
+    else {
+      map.addSource("anuncio", { type: "geojson", data });
+      map.addLayer({ id: "area", type: "fill", source: "anuncio", filter: ["==", "$type", "Polygon"], paint: { "fill-color": blue, "fill-opacity": 0.12 } });
+      map.addLayer({ id: "area-borda", type: "line", source: "anuncio", filter: ["==", "$type", "Polygon"], paint: { "line-color": blue, "line-width": 1.5, "line-dasharray": [2, 2] } });
+      map.addLayer({ id: "ponto", type: "circle", source: "anuncio", filter: ["==", "$type", "Point"], paint: { "circle-radius": 7, "circle-color": blue, "circle-stroke-color": "#fff", "circle-stroke-width": 2.5 } });
+    }
+    const c = DATA.cities[city].center;
+    const centre = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Point", coordinates: c } }] };
+    if (map.getSource("centro")) map.getSource("centro").setData(centre);
+    else {
+      map.addSource("centro", { type: "geojson", data: centre });
+      map.addLayer({ id: "centro", type: "symbol", source: "centro", layout: { "text-field": `+ ${T.center}`, "text-size": 13, "text-anchor": "left", "text-offset": [-0.4, 0] },
+        paint: { "text-color": "#1b1f27", "text-halo-color": "#fff", "text-halo-width": 2 } });
+    }
+  }
+  return {
+    show(listing) {
+      current = listing;
+      return loadMapLibre().then(() => {
+        if (!map) {
+          map = new maplibregl.Map({ container, style: styleUrl(), center: [listing.lng, listing.lat], zoom: 15,
+            cooperativeGestures: true, attributionControl: { compact: true } });
+          map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+          map.on("style.load", addLayers);
+        } else {
+          map.jumpTo({ center: [listing.lng, listing.lat], zoom: 15 });
+          map.resize();
+          if (map.isStyleLoaded()) addLayers();
+        }
+      });
+    },
+    theme() { if (map) map.setStyle(styleUrl()); },
+  };
+}
+
 // ---------- 1. Game ----------
 function game() {
   const box = document.getElementById("jogo-app");
@@ -207,6 +288,18 @@ function game() {
   const fromSlider = () => Math.round(Math.exp(Math.log(MIN_P) + slider.value / 1000 * (Math.log(MAX_P) - Math.log(MIN_P))));
   const updateGuess = () => { el("valor").innerHTML = `${EUR.replace(" ", "&nbsp;")}${num(fromSlider())} <small>${T.perNight}</small>`; };
   slider.addEventListener("input", updateGuess);
+  const ruas = streetMap(el("ruas"));
+  window.__streetMaps = (window.__streetMaps || []).concat(ruas);
+  let streets = false;
+  el("aviso").innerHTML = T.warn;
+  function setStreets(on) {
+    streets = on;
+    el("ruas-box").hidden = !on; el("mapa").hidden = on;
+    el("arredores").textContent = on ? T.back : T.around;
+    el("arredores").setAttribute("aria-pressed", String(on));
+    if (on) ruas.show(rounds[i]).catch(() => { el("ruas").textContent = "…"; });
+  }
+  el("arredores").addEventListener("click", () => setStreets(!streets));
   // Tick labels under the slider at their real (log) positions.
   const ticks = el("escala"); ticks.innerHTML = "";
   for (const v of [20, 50, 100, 200, 400, 800]) {
@@ -220,6 +313,8 @@ function game() {
     el("contador").textContent = T.round(i + 1, ROUNDS);
     progress();
     cityMap(el("mapa"), L.city, L);
+    setStreets(false);
+    el("streetview").href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${L.lat}%2C${L.lng}`;
     const rows = [
       [T.type, L.private ? T.private : T.entire],
       [T.guests, T.upto(L.cap)],
@@ -524,6 +619,7 @@ document.querySelector("button.tema")?.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("theme", next); } catch (e) {}
+  (window.__streetMaps || []).forEach((m) => m.theme());
 });
 
 game(); r2Bar(); cityDots(); distanceCurves(); distanceVsAttractions(); effects(); simulator();
