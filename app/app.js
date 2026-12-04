@@ -207,7 +207,9 @@ function loadMapLibre() {
   }
   return mlReady;
 }
-const styleUrl = () => `https://tiles.openfreemap.org/styles/${document.documentElement.dataset.theme === "dark" ? "dark" : "positron"}`;
+// "liberty" draws shops, supermarkets, restaurants, stations and building names; the minimal
+// styles (positron, dark) leave them out, so the street map always uses liberty.
+const styleUrl = () => "https://tiles.openfreemap.org/styles/liberty";
 
 // 64-point polygon approximating a circle of r metres around [lng, lat].
 function circle(lng, lat, r) {
@@ -248,18 +250,18 @@ function streetMap(container) {
       current = listing;
       return loadMapLibre().then(() => {
         if (!map) {
-          map = new maplibregl.Map({ container, style: styleUrl(), center: [listing.lng, listing.lat], zoom: 15,
+          map = new maplibregl.Map({ container, style: styleUrl(), center: [listing.lng, listing.lat], zoom: 16,
             cooperativeGestures: true, attributionControl: { compact: true } });
           map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
           map.on("style.load", addLayers);
         } else {
-          map.jumpTo({ center: [listing.lng, listing.lat], zoom: 15 });
+          map.jumpTo({ center: [listing.lng, listing.lat], zoom: 16 });
           map.resize();
           if (map.isStyleLoaded()) addLayers();
         }
       });
     },
-    theme() { if (map) map.setStyle(styleUrl()); },
+    theme() {},
   };
 }
 
