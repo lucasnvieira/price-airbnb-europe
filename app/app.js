@@ -50,6 +50,8 @@ const T = EN ? {
   effLabel: "Effect on price of each characteristic, holding the others fixed, with 95% confidence interval",
   simOut: "per night for 2 guests", simRange: (a, b) => `80% of similar listings: €${a} to €${b}`,
   simHint: "Click on the map to move the listing.",
+  infoLabel: "What the dots show",
+  infoText: (c, n, tot) => `<strong>Each grey dot is an Airbnb listing</strong>, not people: a random ${num(n)} of the ${num(tot)} listings found in ${c} on the 2019 weekday search. Where dots cluster there are more Airbnb listings, which is not the same as more residents. The cross is the centre used by the dataset's authors; the blue dot is this listing.`,
   around: "See the surroundings", back: "Back to the offers map",
   warn: "<strong>Today's map, not 2019's.</strong> The position is approximate: Airbnb shifts listings by a few hundred metres (circle of 300 m). Click an icon to see what it is.",
 } : {
@@ -83,6 +85,8 @@ const T = EN ? {
   effLabel: "Efeito de cada característica no preço, com as outras fixas, e intervalo de confiança de 95%",
   simOut: "por noite para 2 pessoas", simRange: (a, b) => `80% dos anúncios parecidos: de € ${a} a € ${b}`,
   simHint: "Clique no mapa para mudar o anúncio de lugar.",
+  infoLabel: "O que os pontos mostram",
+  infoText: (c, n, tot) => `<strong>Cada ponto cinza é um anúncio do Airbnb</strong>, não moradores: ${num(n)} sorteados entre os ${num(tot)} anúncios de ${c} na busca de dias úteis de 2019. Onde os pontos se concentram há mais anúncios do Airbnb, o que não é o mesmo que mais moradores. A cruz é o centro usado pelos autores da base, e o ponto azul é este anúncio.`,
   around: "Ver arredores", back: "Voltar ao mapa de anúncios",
   warn: "<strong>Mapa de hoje, não de 2019.</strong> A posição é aproximada: o Airbnb desloca os anúncios em algumas centenas de metros (círculo de 300 m). Clique num ícone para ver o que é.",
 };
@@ -141,6 +145,16 @@ function projector(city, W, H, pad = 14, extra = null) {
 
 function cityMap(container, city, listing, { clickable = false, onPick = null } = {}) {
   container.innerHTML = "";
+  // Info button: what the dots are (Airbnb offers, not population).
+  const info = html("button", { type: "button", class: "info-mapa", "aria-expanded": "false", "aria-label": T.infoLabel }, container, "i");
+  const panel = html("div", { class: "info-painel", hidden: "" }, container);
+  panel.innerHTML = T.infoText(cityName(city), DATA.dots[city].length, DATA.cities[city].n_weekday_listings);
+  info.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = panel.hidden;
+    panel.hidden = !open; info.setAttribute("aria-expanded", String(open));
+  });
+  panel.addEventListener("click", (e) => { e.stopPropagation(); panel.hidden = true; info.setAttribute("aria-expanded", "false"); });
   const W = 420, H = 330;
   const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.mapLabel(cityName(city)) }, container);
   const P = projector(city, W, H, 14, listing && !clickable ? [listing.lng, listing.lat] : null);

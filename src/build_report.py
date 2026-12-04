@@ -53,6 +53,7 @@ for city, g in ent.groupby("city"):
 dots = {}
 wk = d[d["weekend"] == 0].drop_duplicates("listing")
 for city, g in wk.groupby("city"):
+    cities[city]["n_weekday_listings"] = int(len(g))
     s = g.sample(min(900, len(g)), random_state=SEED)
     dots[city] = s[["lng", "lat", "dist", "metro_dist", "attr_index", "rest_index"]].round(
         {"lng": 5, "lat": 5, "dist": 3, "metro_dist": 3, "attr_index": 1, "rest_index": 1}).to_numpy().tolist()
