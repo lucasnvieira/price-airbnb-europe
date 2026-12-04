@@ -3,7 +3,7 @@
 // The English page (en/index.html) reuses this file: labels and number format come from <html lang>.
 const EN = document.documentElement.lang.startsWith("en");
 const LOCALE = EN ? "en-GB" : "pt-BR";
-const INFO_ICON = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="3.4" r="1.75" fill="currentColor"/><path d="M5.6 6.9h3.5v5.6h1.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 12.5h5.1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
+const INFO_ICON = '<svg class="icone-info" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="4" r="1.6" fill="currentColor"/><rect x="6.8" y="6.8" width="2.4" height="6.6" rx="1.2" fill="currentColor"/></svg>';
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ROUNDS = 7;
 const MIN_P = 20, MAX_P = 800;   // slider range, EUR per night (log scale)
@@ -163,7 +163,7 @@ function cityMap(container, city, listing, { clickable = false, onPick = null } 
   panel.addEventListener("click", (e) => { e.stopPropagation(); panel.hidden = true; info.setAttribute("aria-expanded", "false"); });
   const W = 420, H = 330;
   const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.mapLabel(cityName(city)) }, container);
-  const P = projector(city, W, H, 14, listing && !clickable ? [listing.lng, listing.lat] : null);
+  const P = projector(city, W, H, 24, listing && !clickable ? [listing.lng, listing.lat] : null);
   const g = svg("g", {}, root);
   for (const p of DATA.dots[city]) {
     const [x, y] = P(p[0], p[1]);

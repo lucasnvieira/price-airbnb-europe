@@ -244,14 +244,14 @@ pre, code { font-variant-ligatures: none; }
 .jogo-topo .mono { color: var(--texto-3); }
 .jogo-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 1.5rem; }
 @media (min-width: 760px) { .jogo-grade { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } }
-.mini-mapa svg { display: block; width: 100%; height: auto; background: var(--fundo); border-radius: var(--raio); }
+.mini-mapa > svg { display: block; width: 100%; height: auto; background: var(--fundo); border-radius: var(--raio); }
 .mini-mapa .ponto-cidade { fill: var(--texto-3); opacity: 0.28; }
 .mini-mapa .centro { stroke: var(--texto); stroke-width: 1.5; fill: none; }
 .mini-mapa .alfinete { fill: var(--s-voce); stroke: var(--superficie); stroke-width: 2.5; }
 .mini-mapa .anel { fill: none; stroke: var(--s-voce); stroke-width: 1.5; opacity: 0.5; }
 .mini-mapa .rotulo-mapa { font-size: 11px; fill: var(--texto-2); font-family: var(--fonte-mono); }
 .mini-mapa .escala { stroke: var(--texto-2); stroke-width: 1.5; }
-.mini-mapa.clicavel svg { cursor: crosshair; }
+.mini-mapa.clicavel > svg { cursor: crosshair; }
 .ficha { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 1rem; margin: 0 0 1rem; font-size: 0.95rem; }
 .ficha dt { color: var(--texto-2); }
 .ficha dd { margin: 0; font-weight: 500; }
@@ -370,3 +370,4 @@ pre, code { font-variant-ligatures: none; }
 .jogo-topo { padding-right: 2.2rem; }
 .sim-saida { padding-right: 2.2rem; }
 .sim-controles label { white-space: nowrap; }
+.info-mapa .icone-info { display: block; width: 15px; height: 15px; background: none; border-radius: 0; }
