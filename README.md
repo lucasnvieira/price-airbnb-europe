@@ -4,7 +4,7 @@
 
 Um laboratório de visualização em formato de jogo. Você vê sete anúncios reais de cidades diferentes, chuta o preço da diária e compara seu palpite com o de um modelo de preços hedônicos. Depois a página explica, com gráficos interativos, o que o modelo sabe: o peso da cidade, do tipo de quarto, do tamanho e da localização, e o que quase não muda o preço.
 
-[Jogar e ler o relatório](https://lucasnvieira.github.io/preco-airbnb-europa/) · [English below](#english)
+[Jogar e ler o relatório](https://lucasnvieira.github.io/price-airbnb-europe/) · [English below](#english)
 
 ## O que encontrei
 
@@ -75,7 +75,7 @@ Usei o Claude Code (Anthropic) como ferramenta neste projeto, para escrever o c�
 
 A visualization lab in the form of a game. You see seven real listings from different cities, guess the nightly price and compare your guess with a hedonic pricing model's. Then the page explains, with interactive charts, what the model knows: the weight of the city, the room type, the size and the location, and what barely changes the price.
 
-[Play and read the report in English](https://lucasnvieira.github.io/preco-airbnb-europa/en/)
+[Play and read the report in English](https://lucasnvieira.github.io/price-airbnb-europe/en/)
 
 **Findings**
 

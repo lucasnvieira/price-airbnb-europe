@@ -359,7 +359,7 @@ pre, code { font-variant-ligatures: none; }
 .popup-poi .maplibregl-popup-content span { color: #5e6573; }
 .popup-poi .maplibregl-popup-close-button { font-size: 1rem; padding: 0 0.4rem; }
 .mini-mapa { position: relative; }
-.info-mapa { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); font: 600 0.85rem/1 var(--fonte-titulo); font-style: italic; cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
+.info-mapa { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); display: grid; place-items: center; padding: 0; cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / 0.12); }
 .info-mapa[aria-expanded="true"] { background: var(--destaque); color: var(--fundo); border-color: var(--destaque); }
 .info-painel { position: absolute; top: 2.5rem; right: 0.5rem; left: 0.5rem; z-index: 2; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: 0 4px 16px rgb(0 0 0 / 0.15); padding: 0.6rem 0.75rem; font-size: 0.82rem; line-height: 1.45; color: var(--texto-2); cursor: pointer; }
 .info-painel strong { color: var(--texto); }

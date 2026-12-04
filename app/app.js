@@ -3,6 +3,7 @@
 // The English page (en/index.html) reuses this file: labels and number format come from <html lang>.
 const EN = document.documentElement.lang.startsWith("en");
 const LOCALE = EN ? "en-GB" : "pt-BR";
+const INFO_ICON = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="3.4" r="1.75" fill="currentColor"/><path d="M5.6 6.9h3.5v5.6h1.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 12.5h5.1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ROUNDS = 7;
 const MIN_P = 20, MAX_P = 800;   // slider range, EUR per night (log scale)
@@ -150,7 +151,8 @@ function projector(city, W, H, pad = 14, extra = null) {
 function cityMap(container, city, listing, { clickable = false, onPick = null } = {}) {
   container.innerHTML = "";
   // Info button: what the dots are (Airbnb offers, not population).
-  const info = html("button", { type: "button", class: "info-mapa", "aria-expanded": "false", "aria-label": T.infoLabel }, container, "i");
+  const info = html("button", { type: "button", class: "info-mapa", "aria-expanded": "false", "aria-label": T.infoLabel }, container);
+  info.innerHTML = INFO_ICON;
   const panel = html("div", { class: "info-painel", hidden: "" }, container);
   panel.innerHTML = T.infoText(cityName(city), DATA.dots[city].length, DATA.cities[city].n_weekday_listings);
   info.addEventListener("click", (e) => {
@@ -715,7 +717,8 @@ game(); r2Bar(); cityDots(); distanceCurves(); distanceVsAttractions(); effects(
 
 function priceInfo() {
   document.querySelectorAll(".jogo").forEach((card) => {
-    const info = html("button", { type: "button", class: "info-mapa info-card", "aria-expanded": "false", "aria-label": T.priceInfoLabel, title: T.priceInfoLabel }, card, "i");
+    const info = html("button", { type: "button", class: "info-mapa info-card", "aria-expanded": "false", "aria-label": T.priceInfoLabel, title: T.priceInfoLabel }, card);
+    info.innerHTML = INFO_ICON;
     const panel = html("div", { class: "info-painel info-card-painel", hidden: "" }, card);
     panel.innerHTML = T.priceInfo;
     info.addEventListener("click", (e) => {
