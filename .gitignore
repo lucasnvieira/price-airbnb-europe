@@ -1,0 +1,9 @@
+# The 20 original CSV files are downloaded at run time (Gyodi & Nawaro 2021, CC BY 4.0)
+data/
+*.csv
+*.parquet
+
+# Python
+__pycache__/
+.venv/
+*.pyc

@@ -1,0 +1,134 @@
+"""Writes app/data.js (everything the page draws) and analysis/numbers.md (every number quoted)."""
+import json
+import numpy as np
+import pandas as pd
+from scipy.optimize import least_squares
+from config import PROCESSED, APP, ANALYSIS, SEED, GAME_PER_CITY
+
+d = pd.read_parquet(PROCESSED / "predictions.parquet")
+res = json.loads((PROCESSED / "results.json").read_text())
+rng = np.random.default_rng(SEED)
+
+
+def haversine(lng, lat, lng0, lat0):
+    lng, lat, lng0, lat0 = map(np.radians, (lng, lat, lng0, lat0))
+    a = np.sin((lat - lat0) / 2) ** 2 + np.cos(lat) * np.cos(lat0) * np.sin((lng - lng0) / 2) ** 2
+    return 6371 * 2 * np.arcsin(np.sqrt(a))
+
+
+cities = {}
+for city, g in d.groupby("city"):
+    # The files give each listing's distance to the centre but not the centre itself: recover it
+    # by least squares on those distances (trilateration).
+    fit = least_squares(lambda p: haversine(g["lng"], g["lat"], p[0], p[1]) - g["dist"],
+                        x0=[g["lng"].median(), g["lat"].median()])
+    resid = np.abs(fit.fun)
+    med = g.groupby("room_type")["price_night"].median()
+    cnt = g.groupby("room_type").size()
+    cities[city] = {
+        "center": [round(fit.x[0], 5), round(fit.x[1], 5)],
+        "center_err_km": round(float(np.median(resid)), 3),
+        "median_entire": round(float(med.get("Entire home/apt", np.nan)), 1),
+        "median_private": round(float(med.get("Private room", np.nan)), 1),
+        "median_all": round(float(g["price_night"].median()), 1),
+        "n_entire": int(cnt.get("Entire home/apt", 0)), "n_private": int(cnt.get("Private room", 0)),
+        "n": int(len(g)),
+        "p10": round(float(g["price_night"].quantile(0.1)), 1),
+        "p90": round(float(g["price_night"].quantile(0.9)), 1),
+    }
+
+# Distance curves: median price per night of entire homes by distance band
+BANDS = [0, 0.5, 1, 1.5, 2, 3, 4, 5, 7, 10]
+curves = {}
+ent = d[d["room_type"] == "Entire home/apt"]
+for city, g in ent.groupby("city"):
+    pts = []
+    for lo, hi in zip(BANDS[:-1], BANDS[1:]):
+        s = g[(g["dist"] >= lo) & (g["dist"] < hi)]["price_night"]
+        if len(s) >= 30:
+            pts.append([round((lo + hi) / 2, 2), round(float(s.median()), 1), int(len(s))])
+    curves[city] = pts
+
+# Map dots (weekday listings, one row per listing) with the location variables the simulator needs
+dots = {}
+wk = d[d["weekend"] == 0].drop_duplicates("listing")
+for city, g in wk.groupby("city"):
+    s = g.sample(min(900, len(g)), random_state=SEED)
+    dots[city] = s[["lng", "lat", "dist", "metro_dist", "attr_index", "rest_index"]].round(
+        {"lng": 5, "lat": 5, "dist": 3, "metro_dist": 3, "attr_index": 1, "rest_index": 1}).to_numpy().tolist()
+
+# Game pool: entire homes and private rooms (shared rooms are 0.7% of offers), one offer per
+# listing, prices between the city's 5th and 95th percentiles so no round hinges on an outlier.
+pool = []
+for city, g in d.groupby("city"):
+    lo, hi = g["price_night"].quantile([0.05, 0.95])
+    c = g[g["room_type"].isin(["Entire home/apt", "Private room"]) & g["price_night"].between(lo, hi)]
+    c = c.sample(frac=1, random_state=SEED).drop_duplicates("listing")
+    n_ent = round(GAME_PER_CITY * (g["room_type"] == "Entire home/apt").mean())
+    pick = pd.concat([c[c["room_type"] == "Entire home/apt"].head(n_ent),
+                      c[c["room_type"] == "Private room"].head(GAME_PER_CITY - n_ent)])
+    for _, r in pick.iterrows():
+        pool.append({
+            "city": city, "weekend": int(r["weekend"]), "private": int(r["private"]),
+            "cap": int(r["person_capacity"]), "bed": int(r["bedrooms"]),
+            "dist": round(r["dist"], 2), "metro": round(r["metro_dist"], 2),
+            "rating": int(r["guest_satisfaction_overall"]), "clean": int(r["cleanliness_rating"]),
+            "superhost": int(r["superhost"]), "host": 2 if r["biz"] else (1 if r["multi"] else 0),
+            "lng": round(r["lng"], 5), "lat": round(r["lat"], 5),
+            "price": round(r["price_night"], 1), "model": round(r["oof_ols"], 1),
+        })
+pool_df = pd.DataFrame(pool)
+
+# Ratings are bunched at the top of the scale
+ratings = {"share90": round(float((d["guest_satisfaction_overall"] >= 90).mean()), 4),
+           "median": float(d["guest_satisfaction_overall"].median()),
+           "clean9": round(float((d["cleanliness_rating"] >= 9).mean()), 4),
+           "superhost": round(float(d["superhost"].mean()), 4)}
+pool_ape = np.abs(pool_df["model"] / pool_df["price"] - 1)
+
+data = {
+    "meta": {"n_offers": res["n_offers"], "n_listings": res["n_listings"]},
+    "steps": res["steps"], "ols": res["ols"], "gb": res["gb"], "pooled": res["pooled"],
+    "moran": res["moran"], "dist_cmp": res["dist_cmp"], "mdape_by_city": res["mdape_by_city"],
+    "coefs": res["coefs"], "resid_q": res["resid_q"],
+    "ratings": ratings,
+    "cities": cities, "curves": curves, "dots": dots, "pool": pool,
+}
+(APP / "data.js").write_text("// Generated by src/build_report.py. Do not edit by hand.\nconst DATA = "
+                             + json.dumps(data, separators=(",", ":")) + ";\n")
+
+# numbers.md
+pct = lambda x: f"{100 * x:.1f}%"
+L = ["# Numbers quoted in the report", "", "Generated by `src/build_report.py`.", "",
+     f"- Offers: {res['n_offers']:,}; distinct listings: {res['n_listings']:,}; cities: 10",
+     "- Price = full price for 2 guests and 2 nights, fees included (EUR); per night = half of it", "",
+     "## Out-of-sample R2 of log price (per-city OLS, 5-fold CV grouped by listing)", ""]
+prev = 0
+for s in res["steps"]:
+    L.append(f"- + {s['block']}: R2 {s['r2_cv']:.3f} (adds {s['r2_cv'] - prev:.3f}; in-sample {s['r2_in']:.3f})")
+    prev = s["r2_cv"]
+for k in ["ols", "gb"]:
+    v = res[k]
+    L.append(f"- {k}: CV R2 {v['r2_cv']:.3f}, median abs % error {pct(v['mdape'])}, within 20%: {pct(v['within20'])}")
+L += ["", "## Ratings", "", f"- overall rating >= 90: {pct(ratings['share90'])}; median {ratings['median']:.0f}",
+      f"- cleanliness >= 9: {pct(ratings['clean9'])}; superhosts: {pct(ratings['superhost'])}"]
+L += ["", "## Game pool", "", f"- {len(pool_df)} listings, OLS out-of-fold median abs % error {pct(np.median(pool_ape))}", "",
+      "## Median price per night by city", "", "| city | entire home | private room | all | p10 | p90 | centre fit error km |", "|---|---|---|---|---|---|---|"]
+for c, v in sorted(cities.items(), key=lambda kv: -kv[1]["median_all"]):
+    L.append(f"| {c} | {v['median_entire']:.0f} | {v['median_private']:.0f} | {v['median_all']:.0f} | {v['p10']:.0f} | {v['p90']:.0f} | {v['center_err_km']} |")
+L += ["", "## Pooled effects (city fixed effects, CI 95% clustered by listing)", ""]
+for k, v in res["pooled"].items():
+    L.append(f"- {k}: {v['pct']:+.1f}% ({v['lo']:+.1f} to {v['hi']:+.1f})")
+L += ["", "## Doubling distance to centre, % price change", "", "| city | distance only | with attraction + restaurant indices |", "|---|---|---|"]
+for c, v in res["dist_cmp"].items():
+    a, b = v["only_distance"], v["with_attractions"]
+    L.append(f"| {c} | {a['pct']:+.1f} ({a['lo']:+.1f} to {a['hi']:+.1f}) | {b['pct']:+.1f} ({b['lo']:+.1f} to {b['hi']:+.1f}) |")
+L += ["", "## Moran's I of OLS residuals (weekday, 10-NN, 999 permutations)", ""]
+for c, v in res["moran"].items():
+    L.append(f"- {c}: I = {v['I']:.3f}, p = {v['p']:.3f}")
+L += ["", "## Median abs % error by city (OLS, out of fold)", ""]
+for c, v in res["mdape_by_city"].items():
+    L.append(f"- {c}: {pct(v)}")
+ANALYSIS.mkdir(exist_ok=True)
+(ANALYSIS / "numbers.md").write_text("\n".join(L) + "\n")
+print("data.js", (APP / "data.js").stat().st_size // 1024, "KB; pool", len(pool_df), "pool mdape", round(float(np.median(pool_ape)), 3))

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What does this night cost? Airbnb prices in Europe · Lucas Vieira</title>
+  <meta name="description" content="A guessing game with 51,707 Airbnb offers in 10 European cities: you guess the price, a hedonic pricing model guesses too, and the page shows what really sets the nightly rate.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="pt-BR" href="../">
+  <script>
+    // Apply the saved theme before the page paints.
+    let t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-linha">
+      <a class="marca" href="https://lucasvieira.tech">
+        <svg class="monograma" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1F3A6B"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8.5L17.5 23" stroke="#9AA1AC" stroke-width="1.8"/><path d="M9 8.5V22.5H17.5L24 10" stroke="#F6F4EF" stroke-width="2.4"/></g><circle cx="9" cy="8.5" r="2.6" fill="#F6F4EF"/><circle cx="9" cy="22.5" r="2.6" fill="#F6F4EF"/><circle cx="24" cy="10" r="2.6" fill="#F6F4EF"/><circle cx="17.5" cy="23" r="4" fill="#8FB2EC"/></svg>
+        <span>lucasvieira.tech</span>
+      </a>
+      <nav>
+        <a href="https://github.com/lucasnvieira/preco-airbnb-europa">GitHub</a>
+        <a href="https://github.com/lucasnvieira/preco-airbnb-europa/tree/main/src">Model code</a>
+        <a class="tema idioma" href="../" hreflang="pt-BR" lang="pt-BR" aria-label="Ler em português">PT</a>
+        <button class="tema" type="button" aria-label="Toggle light and dark theme">
+          <svg class="icone-lua" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+          <svg class="icone-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container capa">
+      <p class="mono rotulo">Visualization lab · Hedonic pricing</p>
+      <h1>What does this night cost?</h1>
+      <p class="linha-fina">Seven real Airbnb listings in European cities. You guess the nightly price, a statistical model guesses too, and then the page shows what actually sets that price.</p>
+      <p class="mono meta">December 2026 · Python · statsmodels · scikit-learn · JavaScript · SVG</p>
+    </section>
+
+    <section class="container passo" id="jogo">
+      <p class="mono numero">01</p>
+      <div class="passo-corpo">
+        <h2>Your guess against the model</h2>
+        <p>Each round shows a listing from a different city: where it sits on the map and what the listing says. Drag the bar to the price you think is fair and lock it in. Prices are from 2019, per night, for two guests, with cleaning and service fees included.</p>
+
+        <div class="jogo" id="jogo-app">
+          <div data-el="rodada">
+            <div class="jogo-topo">
+              <h3 data-el="titulo">…</h3>
+              <span class="mono" data-el="contador"></span>
+            </div>
+            <div class="progresso" data-el="progresso" aria-hidden="true"></div>
+            <div class="jogo-grade" style="margin-top:0.9rem">
+              <div class="mini-mapa" data-el="mapa"></div>
+              <div>
+                <dl class="ficha" data-el="ficha"></dl>
+                <div class="palpite">
+                  <label for="palpite-slider">Your guess, per night for 2 guests, fees included (2019)</label>
+                  <div class="palpite-valor" data-el="valor" aria-live="polite"></div>
+                  <input type="range" id="palpite-slider" min="0" max="1000" value="500" data-el="slider">
+                  <div class="escala-slider" data-el="escala"></div>
+                  <button class="botao" type="button" data-el="confirmar">Lock in my guess</button>
+                </div>
+              </div>
+            </div>
+            <div class="revelacao" data-el="revelacao" hidden>
+              <p class="veredito" data-el="veredito" aria-live="polite"></p>
+              <div class="linha-precos" data-el="linha"></div>
+              <p class="dica" data-el="faixa-nota"></p>
+              <button class="botao" type="button" data-el="proximo">Next listing</button>
+            </div>
+          </div>
+          <div data-el="final" hidden>
+            <div class="jogo-topo"><h3>Result</h3></div>
+            <div class="placar" data-el="placar"></div>
+            <p data-el="mensagem"></p>
+            <div style="overflow-x:auto">
+              <table>
+                <thead><tr><th>Listing</th><th>Actual</th><th>You</th><th>Model</th></tr></thead>
+                <tbody data-el="tabela"></tbody>
+              </table>
+            </div>
+            <p class="dica" data-el="nota-final"></p>
+            <button class="botao secundario" type="button" data-el="de-novo">Play again</button>
+          </div>
+        </div>
+        <p class="legenda">The model's guess for each listing is out of sample: the model was fitted without that listing (cross-validation, section 02). Across the 300 listings of the game, its median error is 18.3%. The map shows 900 weekday offers per city, and the cross marks the centre the dataset's authors used.</p>
+        <p>Why guess before seeing the answer? Visualization research shows that making a prediction before seeing the data helps people remember and understand the result (Kim, Reinecke and Hullman, 2017). It is the idea behind the New York Times' <em>You Draw It</em> and many essays at The Pudding. The rest of the page explains what the model knows that you may not have known.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="modelo">
+      <p class="mono numero">02</p>
+      <div class="passo-corpo">
+        <h2>What the model knows</h2>
+        <p>The model is a <strong>hedonic price</strong> regression, the classic method for pricing goods that are a bundle of characteristics, such as homes and hotel rooms (Rosen, 1974). It treats the price as the sum of the implicit values of each characteristic: the neighbourhood, the size, the room type, the host's reputation. I fitted a regression of the log price for each city, with the same variables Gyódi and Nawaro (2021) used in the article that published this data. On the log scale every coefficient becomes a percentage change in price, which makes expensive and cheap cities comparable.</p>
+<pre><code># for each city, log(price) = constant + Σ coefficient × characteristic
+X = sm.add_constant(city[["private", "shared", "person_capacity", "bedrooms",
+                          "log_dist", "log_metro_dist", "log_attr_index", "log_rest_index",
+                          "cleanliness_rating", "guest_satisfaction_overall",
+                          "superhost", "multi", "biz", "weekend"]])
+model = sm.OLS(city["log_price"], X).fit()</code></pre>
+        <p>To see how much each group of variables helps, I added them in blocks and measured the <strong>out-of-sample</strong> R² with 5-fold cross-validation. One detail matters here: the same listing often appears twice, in the weekday search and in the weekend search. The data has no listing id, so I identified each listing by city, coordinates, type, capacity and number of bedrooms (31,323 listings in 51,707 offers) and kept both copies in the same fold. Without this, the model would "see" the weekend price of the same flat while predicting its weekday price.</p>
+        <div class="grafico" id="grafico-r2"></div>
+        <p class="legenda">Share of the variation in log price explained by each block, added in the order of the legend. R² from 5-fold cross-validation grouped by listing.</p>
+        <p>The city alone explains 28.0% of the variation. Room type adds 24.3 points, and size and location about 8 points each. Everything about quality (ratings, cleanliness, superhost, host type) adds only 1.0 point, and the weekend 0.2. In total the model explains 69.9%, with a median error of 19.2%. The other 30% depends on what the data does not carry: photos, decoration, the view, the exact date and each host's pricing strategy.</p>
+        <p>To check whether a linear regression leaves a lot on the table, I compared it with gradient boosting (scikit-learn's HistGradientBoosting), which captures interactions and non-linearities and also gets the coordinates. It reaches an R² of 73.6% and a median error of 17.3%, on the same folds. The gain is small, and the game and the simulator use the regression because each of its numbers has a direct reading.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="cidade">
+      <p class="mono numero">03</p>
+      <div class="passo-corpo">
+        <h2>First the city, then the room type</h2>
+        <p>The biggest possible mistake in the game is getting the city wrong. A typical entire home in Amsterdam cost €308 per night, against €67 in Athens, more than four times as much. Within each city, the next question is whether the listing is the entire place or a room: holding everything else fixed, a private room is 34.2% cheaper.</p>
+        <div class="area-grafico grafico" id="grafico-cidades"></div>
+        <p class="legenda">Median price per night for 2 guests, fees included, in 2019. Sorted by entire home. Hover over the dots to see the values.</p>
+        <p>Barcelona has the largest gap between the two types: €249 for an entire home against €93 for a room. Because 80.4% of the city's offers are private rooms, Barcelona's overall median (€104) sits close to the rooms', and anyone who guesses from the city's reputation alone misses entire homes by a lot.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="localizacao">
+      <p class="mono numero">04</p>
+      <div class="passo-corpo">
+        <h2>Location: close to the centre, or close to what matters?</h2>
+        <p>Prices fall as a listing moves away from the centre, in every city. Pick a city to highlight its curve.</p>
+        <div class="grafico" id="grafico-distancia"></div>
+        <p class="legenda">Median price per night of entire homes by distance band from the centre, for bands with at least 30 offers. Log scale: the same slope is the same percentage drop.</p>
+        <p>But the centre here is just a point on the map. What guests pay for is being close to attractions, restaurants and transport, which tend to be in the centre. The data includes two indices built by the authors: one for attractions (from TripAdvisor) and one for restaurants, both higher the closer and more numerous they are. I compared the effect of <strong>doubling the distance from the centre</strong> in two models, one without and one with these indices.</p>
+        <div class="area-grafico grafico" id="grafico-atracoes"></div>
+        <p class="legenda">Estimated change in price when the distance from the centre doubles, holding the other characteristics fixed. Lines: 95% confidence interval, with standard errors clustered by listing.</p>
+        <p>With distance alone, doubling the distance cuts the price by between 4.9% (Lisbon) and 18.0% (Athens). With the attraction and restaurant indices in the model, the distance effect disappears in Amsterdam (−0.2%), Paris (+0.3%) and London (+3.1%). It stays negative in Budapest (−9.3%), Vienna (−5.5%) and Athens (−3.9%). In much of Europe, what makes a night expensive is the neighbourhood, not the kilometre to the main square. The indices and distance move together, so these numbers show how the effect splits between them, not a causal effect of each.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="detalhes">
+      <p class="mono numero">05</p>
+      <div class="passo-corpo">
+        <h2>What barely moves the price</h2>
+        <p>Some cues look important on a listing but weigh little. To compare them on the same scale, I fitted a single model with all 10 cities, with a fixed effect per city, and turned each coefficient into a percentage change in price.</p>
+        <div class="area-grafico grafico" id="grafico-efeitos"></div>
+        <p class="legenda">Estimated effect on price, holding the other characteristics and the city fixed. Black lines: 95% confidence interval, with standard errors clustered by listing. In grey, the size and type effects, for scale.</p>
+        <ul>
+          <li><strong>Weekend: +3.0%.</strong> The same two-night stay costs almost the same from Friday to Sunday as from Tuesday to Thursday.</li>
+          <li><strong>Superhost: +1.4%.</strong> The badge marks a well-rated host, but it hardly changes the price.</li>
+          <li><strong>Guest rating: +0.8% per 10 points.</strong> Ratings are inflated: 76.9% of offers have a rating of 90 or more, and the median is 95. A scale on which nearly everyone scores high says little about price. Cleanliness weighs a bit more, +3.9% per point, but 88.0% of offers score 9 or 10.</li>
+          <li><strong>Professional hosts: +11.6%.</strong> Listings from hosts with 5 or more properties are more expensive, even at the same size and location. The original article found the same.</li>
+        </ul>
+        <p>For comparison, one more bedroom adds 16.4% to the price, and one more guest 9.2%.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="simulador">
+      <p class="mono numero">06</p>
+      <div class="passo-corpo">
+        <h2>Build your listing</h2>
+        <p>The same model as in the game, now with the controls in your hands. Pick a city, click on the map to place the listing and change its characteristics. The chosen point snaps to the nearest real offer, so the distances to the centre and the metro and the attraction and restaurant indices come from a real place.</p>
+        <div class="jogo">
+          <div class="jogo-grade">
+            <div>
+              <label for="sim-cidade" class="legenda">City</label><select id="sim-cidade"></select>
+              <div class="mini-mapa" id="sim-mapa" style="margin-top:0.6rem"></div>
+              <p class="dica">Click on the map to move the listing.</p>
+            </div>
+            <div>
+              <p class="sim-saida" id="sim-preco" aria-live="polite"></p>
+              <p class="sim-faixa" id="sim-faixa"></p>
+              <div class="sim-controles">
+                <label for="sim-tipo">Type</label>
+                <select id="sim-tipo"><option value="0">Entire home or flat</option><option value="1">Private room</option></select>
+                <label for="sim-cap">Guests</label>
+                <select id="sim-cap"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+                <label for="sim-quartos">Bedrooms</label>
+                <select id="sim-quartos"><option value="0">studio</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+                <label for="sim-limpeza">Cleanliness</label>
+                <select id="sim-limpeza"><option>10</option><option>9</option><option>8</option><option>7</option><option>6</option></select>
+                <label for="sim-nota">Rating (<span id="sim-nota-v">95</span>)</label>
+                <input type="range" id="sim-nota" min="60" max="100" value="95">
+                <label for="sim-anfitriao">Host</label>
+                <select id="sim-anfitriao"><option value="0">1 listing</option><option value="1">2 to 4 listings</option><option value="2">5 or more listings</option></select>
+                <label for="sim-dia">Stay</label>
+                <select id="sim-dia"><option value="0">weekdays</option><option value="1">weekend</option></select>
+                <label for="sim-super">Superhost</label>
+                <span><input type="checkbox" id="sim-super"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="legenda">The value is the median prediction of the city's model. The range goes from the 10th to the 90th percentile of the model's residuals in that city: 8 in 10 listings with these characteristics would fall in it.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="dados">
+      <p class="mono numero">07</p>
+      <div class="passo-corpo">
+        <h2>The data, and why I did not use the Kaggle copy</h2>
+        <p>The data is from Gyódi and Nawaro (2021), published on Zenodo under a CC BY 4.0 licence. The authors collected Airbnb offers between May and July 2019, four to six weeks before the travel dates, searching for two-night stays for two guests. There are 20 files, one per city and day type (Tuesday to Thursday or Friday to Sunday), with 51,707 offers in total.</p>
+        <div class="esquema">
+          <div class="tabela-card"><p class="mono">realSum</p><p>total price of 2 nights for 2 guests, fees included, in euros</p><span>divided by 2 to show it per night</span></div>
+          <div class="tabela-card"><p class="mono">dist, metro_dist</p><p>distance to the city centre and to the nearest metro station, in km</p><span>the centre was recovered from the distances, within 1 to 10 m</span></div>
+          <div class="tabela-card"><p class="mono">attr_index, rest_index</p><p>attraction and restaurant indices built by the authors</p><span>used in logs, like the distances</span></div>
+        </div>
+        <p>I started from a version of the data published on Kaggle. Before using it, I compared it with the original files, which are also on a Hugging Face mirror. Coordinates and distances are the same, but prices are not: in the copy, each price appears multiplied by a different factor, from 0.1 to 3.9 (median 1.23). The share of superhosts appears inverted (74.4% instead of 25.6%), and the link between price and distance from the centre is much stronger than in the original data. So the code downloads the original files and ignores that copy.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="limitacoes">
+      <p class="mono numero">08</p>
+      <div class="passo-corpo">
+        <h2>Limitations</h2>
+        <ul>
+          <li><strong>It is a 2019 snapshot.</strong> The prices predate the pandemic and several changes to short-term rental rules in these cities. The page is about how prices were formed at that time, not about what they cost today.</li>
+          <li><strong>Listed prices, not paid prices.</strong> The data records the search price, without knowing whether a booking happened or whether there was a discount.</li>
+          <li><strong>Spatial dependence.</strong> The model's errors for neighbouring listings look alike: Moran's I of the residuals, with the 10 nearest neighbours, ranges from 0.04 (Amsterdam) to 0.21 (Rome), all with p ≤ 0.003 in 999 permutations. Gyódi and Nawaro show that spatial models (the spatial Durbin model) fit better and that ordinary regression overstates location effects. I did not re-estimate those models: I use ordinary regression to predict and to explain orders of magnitude, and the location numbers should be read as associations.</li>
+          <li><strong>No listing id.</strong> Weekday and weekend copies were linked by coordinates and characteristics. Two different listings in the same building with the same characteristics count as one.</li>
+          <li><strong>Approximate coordinates.</strong> Airbnb shifts the displayed location of listings to protect hosts, so short distances carry an error of a few hundred metres.</li>
+          <li><strong>The game is a sample.</strong> The 300 listings of the game (30 per city, in each city's mix of entire homes and rooms) leave out shared rooms, which are 0.7% of offers, and the lowest and highest 5% of prices in each city, so that no round hinges on an extreme value.</li>
+        </ul>
+        <h3>References</h3>
+        <ul class="referencias">
+          <li>Gyódi, K. and Nawaro, Ł. (2021). Determinants of Airbnb prices in European cities: A spatial econometrics approach. <em>Tourism Management</em>, 86, 104319. <a href="https://doi.org/10.1016/j.tourman.2021.104319">doi.org/10.1016/j.tourman.2021.104319</a>. Data: <a href="https://zenodo.org/record/4446043">Zenodo, record 4446043</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes made: joined the 20 files, price per night, logs and identification of repeated listings.</li>
+          <li>Rosen, S. (1974). Hedonic prices and implicit markets: product differentiation in pure competition. <em>Journal of Political Economy</em>, 82(1), 34–55.</li>
+          <li>Kim, Y.-S., Reinecke, K. and Hullman, J. (2017). Explaining the gap: visualizing one's predictions improves recall and comprehension of data. <em>Proceedings of CHI 2017</em>.</li>
+          <li>Knaflic, C. N. Storytelling with Data. Wiley. Chapter 1 (exploratory and explanatory analysis) and chapter 4 (focusing the audience's attention with colour).</li>
+          <li>Format inspiration: <a href="https://pudding.cool">The Pudding</a> and the <a href="https://www.nytimes.com/interactive/2015/05/28/upshot/you-draw-it-how-family-income-affects-childrens-college-chances.html">New York Times</a>' <em>You Draw It</em>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container rodape">
+    <p>Lucas Vieira · <a href="https://lucasvieira.tech">lucasvieira.tech</a> · <a href="https://github.com/lucasnvieira/preco-airbnb-europa">source code</a> · not affiliated with Airbnb · data by Gyódi and Nawaro (2021) under CC BY 4.0</p>
+    <p>I used Claude Code as a tool to write the code and review the text. I chose the topic and the format, directed the work and reviewed the results.</p>
+  </footer>
+
+  <script src="../data.js"></script>
+  <script src="../app.js"></script>
+  <script src="../lang.js"></script>
+</body>
+</html>
