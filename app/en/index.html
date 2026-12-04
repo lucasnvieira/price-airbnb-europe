@@ -43,7 +43,7 @@
       <p class="mono rotulo">Visualization lab · Hedonic pricing</p>
       <h1>What does this night cost?</h1>
       <p class="linha-fina">Seven real Airbnb listings in European cities. You guess the nightly price, a statistical model guesses too, and then the page shows what actually sets that price.</p>
-      <p class="mono meta">December 2026 · Python · statsmodels · scikit-learn · JavaScript · SVG</p>
+      <p class="mono meta">December 2026 · Python · statsmodels · scikit-learn · JavaScript · MapLibre</p>
     </section>
 
     <section class="container passo" id="jogo">
@@ -209,14 +209,14 @@ model <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="tk
     <section class="container passo" id="dados">
       <p class="mono numero">07</p>
       <div class="passo-corpo">
-        <h2>The data, and why I did not use the Kaggle copy</h2>
+        <h2>The data</h2>
         <p>The data is from Gyódi and Nawaro (2021), published on Zenodo under a CC BY 4.0 licence. The authors collected Airbnb offers between May and July 2019, four to six weeks before the travel dates, searching for two-night stays for two guests. There are 20 files, one per city and day type (Tuesday to Thursday or Friday to Sunday), with 51,707 offers in total.</p>
         <div class="esquema">
           <div class="tabela-card"><p class="mono">realSum</p><p>total price of 2 nights for 2 guests, fees included, in euros</p><span>divided by 2 to show it per night</span></div>
           <div class="tabela-card"><p class="mono">dist, metro_dist</p><p>distance to the city centre and to the nearest metro station, in km</p><span>the centre was recovered from the distances, within 1 to 10 m</span></div>
           <div class="tabela-card"><p class="mono">attr_index, rest_index</p><p>attraction and restaurant indices built by the authors</p><span>used in logs, like the distances</span></div>
         </div>
-        <p>I started from a version of the data published on Kaggle. Before using it, I compared it with the original files, which are also on a Hugging Face mirror. Coordinates and distances are the same, but prices are not: in the copy, each price appears multiplied by a different factor, from 0.1 to 3.9 (median 1.23). The share of superhosts appears inverted (74.4% instead of 25.6%), and the link between price and distance from the centre is much stronger than in the original data. So the code downloads the original files and ignores that copy.</p>
+        <p>I started from a version of the data published on Kaggle in 2026. Before using it, I compared it with the original files, which are also on a Hugging Face mirror. Coordinates and distances are the same, but prices are not: in the copy, each price appears multiplied by a different factor, from 0.1 to 3.9 (median 1.23). The share of superhosts appears inverted (74.4% instead of 25.6%), and the link between price and distance from the centre is much stronger than in the original data. So the code downloads the original files and ignores that copy.</p>
       </div>
     </section>
 

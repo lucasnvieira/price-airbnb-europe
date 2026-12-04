@@ -44,7 +44,7 @@
       <p class="mono rotulo">Laboratório de visualização · Preços hedônicos</p>
       <h1>Quanto custa esta noite?</h1>
       <p class="linha-fina">Sete anúncios reais do Airbnb em cidades da Europa. Você chuta o preço da diária, um modelo estatístico também, e depois a página mostra o que de fato define esse valor.</p>
-      <p class="mono meta">Dezembro de 2026 · Python · statsmodels · scikit-learn · JavaScript · SVG</p>
+      <p class="mono meta">Dezembro de 2026 · Python · statsmodels · scikit-learn · JavaScript · MapLibre</p>
     </section>
 
     <section class="container passo" id="jogo">
@@ -210,14 +210,14 @@ modelo <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="t
     <section class="container passo" id="dados">
       <p class="mono numero">07</p>
       <div class="passo-corpo">
-        <h2>Os dados, e por que não usei a cópia do Kaggle</h2>
+        <h2>Os dados</h2>
         <p>A base é a de Gyódi e Nawaro (2021), publicada no Zenodo sob licença CC BY 4.0. Os autores coletaram as ofertas do Airbnb entre maio e julho de 2019, quatro a seis semanas antes das datas da viagem, buscando estadias de duas noites para duas pessoas. São 20 arquivos, um por cidade e tipo de dia (terça a quinta ou sexta a domingo), com 51.707 ofertas no total.</p>
         <div class="esquema">
           <div class="tabela-card"><p class="mono">realSum</p><p>preço total de 2 noites para 2 pessoas, com taxas, em euros</p><span>dividido por 2 para mostrar por noite</span></div>
           <div class="tabela-card"><p class="mono">dist, metro_dist</p><p>distância do centro e da estação de metrô mais próxima, em km</p><span>o centro foi recuperado das distâncias, com erro de 1 a 10 m</span></div>
           <div class="tabela-card"><p class="mono">attr_index, rest_index</p><p>índices de atrações e restaurantes calculados pelos autores</p><span>usados em logaritmo, como as distâncias</span></div>
         </div>
-        <p>Comecei por uma versão da base publicada no Kaggle. Antes de usar, comparei com os arquivos originais, que também estão num espelho do Hugging Face. As coordenadas e as distâncias são as mesmas, mas os preços não: na cópia, cada preço aparece multiplicado por um fator diferente, de 0,1 a 3,9 (mediana de 1,23). A proporção de superhosts aparece invertida (74,4% em vez de 25,6%), e a relação entre preço e distância do centro fica bem mais forte do que nos dados originais. Por isso, o código baixa os arquivos originais e ignora essa cópia.</p>
+        <p>Comecei por uma versão da base publicada no Kaggle em 2026. Antes de usar, comparei com os arquivos originais, que também estão num espelho do Hugging Face. As coordenadas e as distâncias são as mesmas, mas os preços não: na cópia, cada preço aparece multiplicado por um fator diferente, de 0,1 a 3,9 (mediana de 1,23). A proporção de superhosts aparece invertida (74,4% em vez de 25,6%), e a relação entre preço e distância do centro fica bem mais forte do que nos dados originais. Por isso, o código baixa os arquivos originais e ignora essa cópia.</p>
       </div>
     </section>
 

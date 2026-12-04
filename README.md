@@ -21,7 +21,7 @@ Todos os números saem de [`analysis/numbers.md`](analysis/numbers.md), gerado p
 ```
 20 CSV originais (10 cidades × dias úteis e fim de semana) → download.py → prepare.py (preço por noite, logaritmos, anúncios repetidos)
     → model.py (regressão hedônica por cidade em blocos, validação cruzada agrupada, gradient boosting, I de Moran, efeitos)
-    → build_report.py (app/data.js e analysis/numbers.md) → app/ (jogo e gráficos em JavaScript e SVG, sem bibliotecas)
+    → build_report.py (app/data.js e analysis/numbers.md) → app/ (jogo e gráficos em JavaScript puro; MapLibre só no mapa de ruas)
 ```
 
 | Arquivo | O que faz |
@@ -87,6 +87,6 @@ A visualization lab in the form of a game. You see seven real listings from diff
 
 **Methods:** hedonic price regression (Rosen, 1974) per city with the variables of the original article, 5-fold cross-validation grouped by listing (the same listing appears in the weekday and weekend searches), gradient boosting as a benchmark, Moran's I of the residuals (0.04 to 0.21, p ≤ 0.003; spatial models are not re-estimated, so location effects are read as associations).
 
-**Stack:** Python, pandas, statsmodels, scikit-learn, SciPy, JavaScript and SVG without libraries, GitHub Actions, GitHub Pages. **Data:** Gyódi and Nawaro (2021), [Zenodo record 4446043](https://zenodo.org/record/4446043), CC BY 4.0; changes made: joined the 20 files, price per night, logs and identification of repeated listings. Not affiliated with Airbnb.
+**Stack:** Python, pandas, statsmodels, scikit-learn, SciPy, JavaScript without chart libraries, MapLibre GL JS for the street map, GitHub Actions, GitHub Pages. **Data:** Gyódi and Nawaro (2021), [Zenodo record 4446043](https://zenodo.org/record/4446043), CC BY 4.0; changes made: joined the 20 files, price per night, logs and identification of repeated listings. Not affiliated with Airbnb.
 
 **AI use:** I used Claude Code (Anthropic) as a tool in this project, to write the code and review the text. I chose the topic and the format, directed the work and reviewed the results.
