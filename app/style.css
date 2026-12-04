@@ -15,6 +15,7 @@
   /* Series colors, validated for color blindness on this surface. */
   --s-cinza: #3d424c;
   --s-voce: #2a78d6;
+  --resto: #dedad1;
   --s-modelo: #1baf7a;
   --s-outras: #d5d1c7;
 
@@ -40,6 +41,7 @@
   --mapa-borda: #3d424c;
   --s-cinza: #c9ced6;
   --s-voce: #3987e5;
+  --resto: #4a505b;
   --s-modelo: #199e70;
   --s-outras: #3a3f48;
   color-scheme: dark;
@@ -61,6 +63,8 @@
     --mapa-borda: #3d424c;
     --s-cinza: #c9ced6;
     --s-voce: #3987e5;
+    --resto: #4a505b;
+  --resto: #4a505b;
     --s-modelo: #199e70;
     --s-outras: #3a3f48;
     color-scheme: dark;
@@ -287,8 +291,8 @@ pre, code { font-variant-ligatures: none; }
 /* Charts of the explanation */
 .barra-r2 { display: flex; height: 2.6rem; border-radius: var(--raio); overflow: hidden; margin: 0.5rem 0 0.4rem; }
 .barra-r2 div { display: flex; align-items: center; justify-content: center; font-family: var(--fonte-mono); font-size: 0.75rem; color: #fff; min-width: 0; overflow: hidden; white-space: nowrap; }
-.legenda-r2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.4rem 1rem; font-size: 0.85rem; color: var(--texto-2); margin: 0 0 1rem; padding: 0; list-style: none; }
-.legenda-r2 li { display: flex; gap: 0.5rem; align-items: baseline; }
+.legenda-r2 { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; font-size: 0.85rem; color: var(--texto-2); margin: 0 0 1rem; padding: 0; list-style: none; }
+.legenda-r2 li { display: flex; gap: 0.45rem; align-items: center; white-space: nowrap; }
 .legenda-r2 b { font-family: var(--fonte-mono); font-weight: 500; color: var(--texto); }
 .quadrado { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; flex: none; }
 .ponto-inteiro { fill: var(--s-voce); }
@@ -315,3 +319,23 @@ pre, code { font-variant-ligatures: none; }
 .escala-slider span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .escala-slider span:first-child { transform: none; }
 .escala-slider span:last-child { transform: translateX(-100%); }
+
+/* Flags */
+.bandeira { display: inline-block; width: 1.25em; height: auto; aspect-ratio: 4 / 3; border-radius: 2px; box-shadow: 0 0 0 1px var(--borda); vertical-align: -0.12em; margin-right: 0.15em; }
+.jogo-topo h3 .bandeira { width: 1.35rem; vertical-align: -0.1em; margin-right: 0.35rem; }
+.cidades-botoes .bandeira { width: 1rem; margin-right: 0.3rem; vertical-align: -0.1em; }
+.borda-bandeira { fill: none; stroke: var(--borda); stroke-width: 1; }
+
+/* Code blocks: editor look in both themes, with a language tag */
+.codigo { position: relative; margin: 0 0 1.25rem; border-radius: 6px; overflow: hidden; background: #1b1f27; border: 1px solid #2c3038; }
+.codigo-barra { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0.9rem; background: #23272f; border-bottom: 1px solid #2c3038; }
+.codigo-barra .pontos { display: flex; gap: 6px; }
+.codigo-barra .pontos i { width: 10px; height: 10px; border-radius: 50%; background: #3a3f48; }
+.etiqueta { font-family: var(--fonte-mono); font-size: 0.7rem; letter-spacing: 0.04em; color: #8fb2ec; background: rgb(143 178 236 / 0.12); border: 1px solid rgb(143 178 236 / 0.3); border-radius: 999px; padding: 0.1rem 0.6rem; }
+.codigo pre { margin: 0; border: 0; border-radius: 0; background: transparent; color: #e6e8ec; padding: 1rem 1.1rem; }
+.tk-com { color: #7d838d; font-style: italic; }
+.tk-str { color: #9ad19b; }
+.tk-fn { color: #8fb2ec; }
+.tk-kw { color: #d4a5f5; }
+.tk-op { color: #f0b36e; }
+.tk-var { color: #e6e8ec; }

@@ -12,6 +12,12 @@ const CITY = EN ? {} : {
   Lisbon: "Lisboa", London: "Londres", Paris: "Paris", Rome: "Roma", Vienna: "Viena",
 };
 const cityName = (c) => CITY[c] || c;
+// Flags (lipis/flag-icons, MIT), as small SVG files next to this script: emoji flags do not render on Windows.
+const BASE = new URL(".", document.currentScript.src).href;
+const FLAG = { Amsterdam: "nl", Athens: "gr", Barcelona: "es", Berlin: "de", Budapest: "hu",
+  Lisbon: "pt", London: "gb", Paris: "fr", Rome: "it", Vienna: "at" };
+const flagUrl = (c) => `${BASE}flags/${FLAG[c]}.svg`;
+const flagImg = (c) => `<img class="bandeira" src="${flagUrl(c)}" alt="" width="20" height="15">`;
 
 const T = EN ? {
   round: (i, n) => `Round ${i} of ${n}`,
@@ -96,6 +102,12 @@ const EUR = EN ? "€" : "€ ";
 const eur = (v) => EUR + num(v);
 const pct = (v, d = 0) => `${num(v * 100, d)}%`;
 const signed = (v, d = 1) => (v > 0 ? "+" : "") + num(v, d) + "%";
+// City label for the SVG charts: flag, then the name, left-aligned.
+function cityLabel(root, c, y) {
+  svg("image", { href: flagUrl(c), x: 6, y: y - 7.5, width: 20, height: 15, preserveAspectRatio: "none" }, root);
+  svg("rect", { x: 6, y: y - 7.5, width: 20, height: 15, class: "borda-bandeira" }, root);
+  svg("text", { x: 34, y: y + 4, class: "rotulo-linha" }, root).textContent = cityName(c);
+}
 const tip = (el, text) => { svg("title", {}, el).textContent = text; };
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -204,7 +216,7 @@ function game() {
 
   function show() {
     const L = rounds[i];
-    el("titulo").textContent = cityName(L.city);
+    el("titulo").innerHTML = `${flagImg(L.city)} ${cityName(L.city)}`;
     el("contador").textContent = T.round(i + 1, ROUNDS);
     progress();
     cityMap(el("mapa"), L.city, L);
@@ -287,7 +299,7 @@ function game() {
     const tb = el("tabela"); tb.innerHTML = "";
     for (const r of results) {
       const tr = html("tr", {}, tb);
-      html("td", {}, tr, `${cityName(r.L.city)}, ${r.L.private ? T.privateL : T.entireL}`);
+      html("td", {}, tr).innerHTML = `${flagImg(r.L.city)} ${cityName(r.L.city)}, ${r.L.private ? T.privateL : T.entireL}`;
       html("td", {}, tr, eur(r.L.price));
       html("td", { class: "cor-voce" }, tr, eur(r.g));
       html("td", { class: "cor-modelo" }, tr, eur(r.L.model));
@@ -321,10 +333,10 @@ function r2Bar() {
     html("b", {}, li, `+${pct(add, 1)}`);
   });
   const rest = 1 - prev;
-  const seg = html("div", { style: `width:${rest * 100}%;background:var(--grade);color:var(--texto-2)` }, bar);
+  const seg = html("div", { style: `width:${rest * 100}%;background:var(--resto);color:var(--texto-2)` }, bar);
   seg.textContent = pct(rest);
   const li = html("li", {}, legend);
-  html("span", { class: "quadrado", style: "background:var(--grade);border:1px solid var(--borda)" }, li);
+  html("span", { class: "quadrado", style: "background:var(--resto)" }, li);
   li.append(`${T.stepNames.rest} `);
   html("b", {}, li, pct(rest, 1));
 }
@@ -334,7 +346,7 @@ function cityDots() {
   const box = document.getElementById("grafico-cidades");
   if (!box) return;
   const cities = Object.entries(DATA.cities).sort((a, b) => b[1].median_entire - a[1].median_entire);
-  const W = 640, row = 30, m = { t: 30, r: 24, b: 28, l: 104 };
+  const W = 640, row = 30, m = { t: 30, r: 24, b: 28, l: 130 };
   const H = m.t + row * cities.length + m.b;
   const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Median price per night by city" }, box);
   const x = (v) => m.l + v / 350 * (W - m.l - m.r);
@@ -348,7 +360,7 @@ function cityDots() {
   svg("text", { x: m.l + 140, y: 16, class: "eixo-texto" }, root).textContent = T.privateL;
   cities.forEach(([c, v], k) => {
     const y = m.t + row * k + row / 2;
-    svg("text", { x: m.l - 12, y: y + 4, "text-anchor": "end", class: "rotulo-linha" }, root).textContent = cityName(c);
+    cityLabel(root, c, y);
     svg("line", { x1: x(v.median_private), x2: x(v.median_entire), y1: y, y2: y, class: "haste-cidade" }, root);
     const a = svg("circle", { cx: x(v.median_private), cy: y, r: 6, class: "ponto-quarto" }, root);
     tip(a, `${cityName(c)}, ${T.privateL}: ${eur(v.median_private)}`);
@@ -399,7 +411,8 @@ function distanceCurves() {
     btns.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === c)));
   }
   for (const c of Object.keys(DATA.curves).sort((a, b) => cityName(a).localeCompare(cityName(b), LOCALE))) {
-    const b = html("button", { type: "button", "data-c": c, "aria-pressed": "false" }, btns, cityName(c));
+    const b = html("button", { type: "button", "data-c": c, "aria-pressed": "false" }, btns);
+    b.innerHTML = `${flagImg(c)} ${cityName(c)}`;
     b.addEventListener("click", () => select(c));
   }
   select("London");
@@ -409,7 +422,7 @@ function distanceVsAttractions() {
   const box = document.getElementById("grafico-atracoes");
   if (!box) return;
   const rows = Object.entries(DATA.dist_cmp).sort((a, b) => a[1].only_distance.pct - b[1].only_distance.pct);
-  const W = 640, row = 30, m = { t: 34, r: 20, b: 30, l: 104 };
+  const W = 640, row = 30, m = { t: 34, r: 20, b: 30, l: 130 };
   const H = m.t + row * rows.length + m.b;
   const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.dumbLabel }, box);
   const x = (v) => m.l + (v + 20) / 30 * (W - m.l - m.r);
@@ -423,7 +436,7 @@ function distanceVsAttractions() {
   svg("text", { x: m.l + 160, y: 16, class: "eixo-texto" }, root).textContent = T.withAttr;
   rows.forEach(([c, v], k) => {
     const y = m.t + row * k + row / 2;
-    svg("text", { x: m.l - 12, y: y + 4, "text-anchor": "end", class: "rotulo-linha" }, root).textContent = cityName(c);
+    cityLabel(root, c, y);
     svg("line", { x1: x(v.only_distance.pct), x2: x(v.with_attractions.pct), y1: y, y2: y, class: "haste-cidade" }, root);
     for (const [key, cls, dy] of [["only_distance", "ponto-quarto", -4], ["with_attractions", "ponto-inteiro", 4]]) {
       const e = v[key];

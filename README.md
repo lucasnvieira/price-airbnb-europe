@@ -54,7 +54,7 @@ O GitHub Actions baixa os arquivos originais, refaz os modelos e confere os núm
 
 ## Dados e licença
 
-Dados de Gyódi, K. e Nawaro, Ł. (2021), [Determinants of Airbnb prices in European cities: A spatial econometrics approach](https://doi.org/10.1016/j.tourman.2021.104319), *Tourism Management*, 86, 104319, publicados no [Zenodo](https://zenodo.org/record/4446043) sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O download usa o [espelho sem alterações no Hugging Face](https://huggingface.co/datasets/kraina/airbnb). Alterações feitas: junção dos 20 arquivos, preço por noite, logaritmos e identificação dos anúncios repetidos. Os arquivos originais não ficam no repositório; `app/data.js` traz só os resumos e os 300 anúncios do jogo, com a mesma licença. Código sob licença MIT. Este projeto não tem vínculo com o Airbnb.
+Dados de Gyódi, K. e Nawaro, Ł. (2021), [Determinants of Airbnb prices in European cities: A spatial econometrics approach](https://doi.org/10.1016/j.tourman.2021.104319), *Tourism Management*, 86, 104319, publicados no [Zenodo](https://zenodo.org/record/4446043) sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O download usa o [espelho sem alterações no Hugging Face](https://huggingface.co/datasets/kraina/airbnb). Alterações feitas: junção dos 20 arquivos, preço por noite, logaritmos e identificação dos anúncios repetidos. Os arquivos originais não ficam no repositório; `app/data.js` traz só os resumos e os 300 anúncios do jogo, com a mesma licença. Código sob licença MIT. Bandeiras de [flag-icons](https://github.com/lipis/flag-icons) (MIT); a da Espanha foi simplificada para a versão sem brasão. Este projeto não tem vínculo com o Airbnb.
 
 ## Limitações
 

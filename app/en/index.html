@@ -103,12 +103,14 @@
       <div class="passo-corpo">
         <h2>What the model knows</h2>
         <p>The model is a <strong>hedonic price</strong> regression, the classic method for pricing goods that are a bundle of characteristics, such as homes and hotel rooms (Rosen, 1974). It treats the price as the sum of the implicit values of each characteristic: the neighbourhood, the size, the room type, the host's reputation. I fitted a regression of the log price for each city, with the same variables Gyódi and Nawaro (2021) used in the article that published this data. On the log scale every coefficient becomes a percentage change in price, which makes expensive and cheap cities comparable.</p>
-<pre><code># for each city, log(price) = constant + Σ coefficient × characteristic
-X = sm.add_constant(city[["private", "shared", "person_capacity", "bedrooms",
-                          "log_dist", "log_metro_dist", "log_attr_index", "log_rest_index",
-                          "cleanliness_rating", "guest_satisfaction_overall",
-                          "superhost", "multi", "biz", "weekend"]])
-model = sm.OLS(city["log_price"], X).fit()</code></pre>
+<div class="codigo"><div class="codigo-barra"><span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="etiqueta">Python · statsmodels</span></div><pre><code><span class="tk-kw">import</span> statsmodels.api <span class="tk-kw">as</span> sm
+
+<span class="tk-com"># for each city, log(price) = constant + Σ coefficient × characteristic</span>
+X <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="tk-fn">add_constant</span>(city[[<span class="tk-str">"private"</span>, <span class="tk-str">"shared"</span>, <span class="tk-str">"person_capacity"</span>, <span class="tk-str">"bedrooms"</span>,
+                          <span class="tk-str">"log_dist"</span>, <span class="tk-str">"log_metro_dist"</span>, <span class="tk-str">"log_attr_index"</span>, <span class="tk-str">"log_rest_index"</span>,
+                          <span class="tk-str">"cleanliness_rating"</span>, <span class="tk-str">"guest_satisfaction_overall"</span>,
+                          <span class="tk-str">"superhost"</span>, <span class="tk-str">"multi"</span>, <span class="tk-str">"biz"</span>, <span class="tk-str">"weekend"</span>]])
+model <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="tk-fn">OLS</span>(city[<span class="tk-str">"log_price"</span>], X).<span class="tk-fn">fit</span>()</code></pre></div>
         <p>To see how much each group of variables helps, I added them in blocks and measured the <strong>out-of-sample</strong> R² with 5-fold cross-validation. One detail matters here: the same listing often appears twice, in the weekday search and in the weekend search. The data has no listing id, so I identified each listing by city, coordinates, type, capacity and number of bedrooms (31,323 listings in 51,707 offers) and kept both copies in the same fold. Without this, the model would "see" the weekend price of the same flat while predicting its weekday price.</p>
         <div class="grafico" id="grafico-r2"></div>
         <p class="legenda">Share of the variation in log price explained by each block, added in the order of the legend. R² from 5-fold cross-validation grouped by listing.</p>
