@@ -298,14 +298,21 @@ function streetMap(container) {
           // Click (or tap) on an icon: name + translated category.
           const popup = new maplibregl.Popup({ closeButton: true, closeOnClick: true, maxWidth: "240px", className: "popup-poi" });
           const poisAt = (pt) => map.queryRenderedFeatures([[pt.x - 6, pt.y - 6], [pt.x + 6, pt.y + 6]])
-            .filter((f) => f.sourceLayer === "poi" && f.properties.name);
+            .filter((f) => f.sourceLayer === "poi");
           map.on("mousemove", (e) => { map.getCanvas().style.cursor = poisAt(e.point).length ? "pointer" : ""; });
           map.on("click", (e) => {
             const f = poisAt(e.point)[0];
             if (!f) return;
             const p = f.properties;
-            const local = p.name_en && p.name_en !== p.name && EN ? ` (${p.name_en})` : "";
-            popup.setLngLat(e.lngLat).setHTML(`<strong>${p.name}${local}</strong><br><span>${poiCategory(p)}</span>`).addTo(map);
+            // Many icons have no name in OpenStreetMap (the map then shows no label), and in Athens
+            // names are in Greek: show the Latin transliteration when there is one, else the category alone.
+            const name = p.name || p["name:latin"] || p.name_int || "";
+            const latin = p["name:latin"] || p.name_en || "";
+            const extra = latin && latin !== name ? ` (${latin})` : "";
+            const cat = poiCategory(p) || (EN ? "point of interest" : "ponto de interesse");
+            const noName = EN ? "no name on the map" : "sem nome no mapa";
+            popup.setLngLat(e.lngLat).setHTML(name ? `<strong>${name}${extra}</strong><br><span>${cat}</span>`
+              : `<strong>${cat.charAt(0).toUpperCase() + cat.slice(1)}</strong><br><span>${noName}</span>`).addTo(map);
           });
         } else {
           map.jumpTo({ center: [listing.lng, listing.lat], zoom: 16 });
