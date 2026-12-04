@@ -22,12 +22,12 @@ const flagImg = (c) => `<img class="bandeira" src="${flagUrl(c)}" alt="" width="
 const T = EN ? {
   round: (i, n) => `Round ${i} of ${n}`,
   entire: "Entire home or flat", private: "Private room",
-  type: "Type", guests: "Guests", rooms: "Bedrooms", studio: "studio", centre: "City centre", metro: "Metro station",
+  type: "Type", guests: "Sleeps", rooms: "Bedrooms", studio: "studio", centre: "City centre", metro: "Metro station",
   rating: "Guest rating", clean: "Cleanliness", superhost: "Superhost", host: "Host", stay: "Stay",
   yes: "yes", no: "no", hostKinds: ["1 listing", "2 to 4 listings", "5 or more listings"],
   stay2: (w) => (w ? "2 nights, Fri to Sun" : "2 nights, Tue to Thu"),
-  upto: (n) => `up to ${n}`, km: (v) => `${num(v, 1)} km`,
-  guessLabel: "Your guess, per night for 2 guests, fees included (2019)",
+  upto: (n) => `up to ${n} people`, km: (v) => `${num(v, 1)} km`,
+  guessLabel: "Your guess, per night (2019)",
   perNight: "per night",
   confirm: "Lock in my guess", next: "Next listing", finish: "See my result", again: "Play again",
   real: "actual", you: "you", model: "model", cityBand: (c) => `middle 80% of offers in ${c}`,
@@ -48,21 +48,23 @@ const T = EN ? {
   effects: { weekend: "Weekend stay", superhost: "Superhost", cleanliness_rating: "+1 cleanliness point", guest_satisfaction_overall: "+10 rating points",
     multi: "Host with 2 to 4 listings", biz: "Host with 5+ listings", bedrooms: "+1 bedroom", person_capacity: "+1 guest", private: "Private room instead of entire home" },
   effLabel: "Effect on price of each characteristic, holding the others fixed, with 95% confidence interval",
-  simOut: "per night for 2 guests", simRange: (a, b) => `80% of similar listings: €${a} to €${b}`,
+  simOut: "per night", simRange: (a, b) => `80% of similar listings: €${a} to €${b}`,
   simHint: "Click on the map to move the listing.",
   infoLabel: "What the dots show",
+  priceInfoLabel: "How to read the price",
+  priceInfo: "<strong>How to read the price.</strong> 2019 price, per night, for a booking of 2 people, cleaning and service fees included. It is the total for the place or room, not per person. <strong>Sleeps</strong> is how many people the place holds, not the size of the booking: a flat that sleeps 6 tends to cost more even for 2.",
   infoText: (c, n, tot) => `<strong>Each grey dot is an Airbnb listing</strong>: a random ${num(n)} of the ${num(tot)} listings found in ${c} on the 2019 weekday search. Where dots cluster, there are more listings. The cross is the centre used by the dataset's authors; the blue dot is this listing.`,
   around: "See the surroundings", back: "Back to the offers map",
   warn: "<strong>Today's map, not 2019's.</strong> The position is approximate: Airbnb shifts listings by a few hundred metres (circle of 300 m). Click an icon to see what it is.",
 } : {
   round: (i, n) => `Rodada ${i} de ${n}`,
   entire: "Casa ou apartamento inteiro", private: "Quarto privado",
-  type: "Tipo", guests: "Hóspedes", rooms: "Quartos", studio: "estúdio", centre: "Centro da cidade", metro: "Estação de metrô",
+  type: "Tipo", guests: "Acomoda", rooms: "Quartos", studio: "estúdio", centre: "Centro da cidade", metro: "Estação de metrô",
   rating: "Nota dos hóspedes", clean: "Limpeza", superhost: "Superhost", host: "Anfitrião", stay: "Estadia",
   yes: "sim", no: "não", hostKinds: ["1 anúncio", "2 a 4 anúncios", "5 ou mais anúncios"],
   stay2: (w) => (w ? "2 noites, de sexta a domingo" : "2 noites, de terça a quinta"),
-  upto: (n) => `até ${n}`, km: (v) => `${num(v, 1)} km`,
-  guessLabel: "Seu palpite, por noite para 2 pessoas, com taxas (2019)",
+  upto: (n) => `até ${n} pessoas`, km: (v) => `${num(v, 1)} km`,
+  guessLabel: "Seu palpite, por noite (2019)",
   perNight: "por noite",
   confirm: "Confirmar palpite", next: "Próximo anúncio", finish: "Ver meu resultado", again: "Jogar de novo",
   real: "real", you: "você", model: "modelo", cityBand: (c) => `80% centrais dos anúncios de ${c}`,
@@ -83,9 +85,11 @@ const T = EN ? {
   effects: { weekend: "Estadia no fim de semana", superhost: "Superhost", cleanliness_rating: "+1 ponto de limpeza", guest_satisfaction_overall: "+10 pontos de nota",
     multi: "Anfitrião com 2 a 4 anúncios", biz: "Anfitrião com 5+ anúncios", bedrooms: "+1 quarto", person_capacity: "+1 hóspede", private: "Quarto privado em vez de imóvel inteiro" },
   effLabel: "Efeito de cada característica no preço, com as outras fixas, e intervalo de confiança de 95%",
-  simOut: "por noite para 2 pessoas", simRange: (a, b) => `80% dos anúncios parecidos: de € ${a} a € ${b}`,
+  simOut: "por noite", simRange: (a, b) => `80% dos anúncios parecidos: de € ${a} a € ${b}`,
   simHint: "Clique no mapa para mudar o anúncio de lugar.",
   infoLabel: "O que os pontos mostram",
+  priceInfoLabel: "Como ler o preço",
+  priceInfo: "<strong>Como ler o preço.</strong> Valor de 2019, por noite, para uma reserva de 2 pessoas, com taxas de limpeza e serviço. É o total do imóvel ou quarto, não o valor por pessoa. <strong>Acomoda</strong> é quantas pessoas o lugar comporta, não o tamanho da reserva: um apartamento que acomoda 6 tende a custar mais mesmo para 2.",
   infoText: (c, n, tot) => `<strong>Cada ponto cinza é um anúncio do Airbnb</strong>: ${num(n)} sorteados entre os ${num(tot)} anúncios de ${c} na busca de dias úteis de 2019. Onde os pontos se concentram, há mais anúncios. A cruz é o centro usado pelos autores da base, e o ponto azul é este anúncio.`,
   around: "Ver arredores", back: "Voltar ao mapa de anúncios",
   warn: "<strong>Mapa de hoje, não de 2019.</strong> A posição é aproximada: o Airbnb desloca os anúncios em algumas centenas de metros (círculo de 300 m). Clique num ícone para ver o que é.",
@@ -708,3 +712,18 @@ document.querySelector("button.tema")?.addEventListener("click", () => {
 });
 
 game(); r2Bar(); cityDots(); distanceCurves(); distanceVsAttractions(); effects(); simulator();
+
+function priceInfo() {
+  document.querySelectorAll(".jogo").forEach((card) => {
+    const info = html("button", { type: "button", class: "info-mapa info-card", "aria-expanded": "false", "aria-label": T.priceInfoLabel, title: T.priceInfoLabel }, card, "i");
+    const panel = html("div", { class: "info-painel info-card-painel", hidden: "" }, card);
+    panel.innerHTML = T.priceInfo;
+    info.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = panel.hidden;
+      panel.hidden = !open; info.setAttribute("aria-expanded", String(open));
+    });
+    panel.addEventListener("click", (e) => { e.stopPropagation(); panel.hidden = true; info.setAttribute("aria-expanded", "false"); });
+  });
+}
+priceInfo();

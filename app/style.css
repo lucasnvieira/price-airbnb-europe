@@ -363,3 +363,10 @@ pre, code { font-variant-ligatures: none; }
 .info-mapa[aria-expanded="true"] { background: var(--destaque); color: var(--fundo); border-color: var(--destaque); }
 .info-painel { position: absolute; top: 2.5rem; right: 0.5rem; left: 0.5rem; z-index: 2; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: 0 4px 16px rgb(0 0 0 / 0.15); padding: 0.6rem 0.75rem; font-size: 0.82rem; line-height: 1.45; color: var(--texto-2); cursor: pointer; }
 .info-painel strong { color: var(--texto); }
+
+.jogo { position: relative; }
+.info-card { top: 0.6rem; right: 0.6rem; }
+.info-card-painel { top: 2.6rem; left: auto; right: 0.6rem; max-width: 22rem; z-index: 5; }
+.jogo-topo { padding-right: 2.2rem; }
+.sim-saida { padding-right: 2.2rem; }
+.sim-controles label { white-space: nowrap; }
