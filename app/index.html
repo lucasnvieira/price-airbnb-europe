@@ -120,7 +120,7 @@ modelo <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="t
         <p>Para saber quanto cada grupo de variáveis ajuda, entrei com elas em blocos e medi o R² <strong>fora da amostra</strong>, em validação cruzada de 5 partes. Um detalhe importa aqui: o mesmo anúncio costuma aparecer duas vezes, na busca de dia útil e na de fim de semana. A base não tem um identificador do anúncio, então identifiquei cada um pela cidade, pelas coordenadas, pelo tipo, pela capacidade e pelo número de quartos (31.323 anúncios em 51.707 ofertas) e mantive as duas cópias sempre na mesma parte. Sem isso, o modelo "veria" o preço do mesmo apartamento no fim de semana ao prever o dia útil.</p>
         <div class="grafico" id="grafico-r2"></div>
         <p class="legenda">Parcela da variação do logaritmo do preço explicada por cada bloco, somados na ordem da legenda. R² em validação cruzada de 5 partes, agrupada por anúncio.</p>
-        <p>A cidade sozinha explica 28,0% da variação. O tipo de quarto acrescenta 24,3 pontos, e o tamanho e a localização, cerca de 8 pontos cada. Tudo o que fala de qualidade (notas, limpeza, superhost, tipo de anfitrião) soma só 1,0 ponto, e o fim de semana, 0,2. No total, o modelo explica 69,9% e erra 19,2% na mediana. Os outros 30% dependem do que a base não traz: fotos, decoração, vista, a data exata e a estratégia de preço de cada anfitrião.</p>
+        <p>A cidade sozinha explica 28,0% da variação. O tipo de quarto acrescenta 24,3 pontos, e o tamanho e a localização, cerca de 8 pontos cada. Tudo o que fala de qualidade (notas, limpeza, superhost, tipo de anfitrião) soma só 1,0 ponto, e o fim de semana, 0,2. No total, o modelo explica 69,9% e erra 19,2% na mediana. Os outros 30% o modelo não explica, e parte disso deve vir do que a base não traz: fotos, decoração, vista, a data exata e a estratégia de preço de cada anfitrião.</p>
         <p>Para conferir se uma regressão linear deixa muita coisa na mesa, comparei com um <em>gradient boosting</em> (HistGradientBoosting do scikit-learn), que capta interações e não linearidades e ainda recebe as coordenadas. Ele chega a 73,6% de R² e 17,3% de erro mediano, com as mesmas partes da validação. O ganho é pequeno, e o jogo e o simulador usam a regressão porque cada número dela tem uma leitura direta.</p>
       </div>
     </section>
@@ -146,7 +146,7 @@ modelo <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="t
         <p>Mas o centro, aqui, é só um ponto no mapa. O que o hóspede paga é estar perto de atrações, restaurantes e transporte, que costumam ficar no centro. A base traz dois índices calculados pelos autores: um de atrações (do TripAdvisor) e um de restaurantes, ambos maiores quanto mais perto e mais numerosos eles estão. Comparei o efeito de <strong>dobrar a distância do centro</strong> em dois modelos, um sem e outro com esses índices.</p>
         <div class="area-grafico grafico" id="grafico-atracoes"></div>
         <p class="legenda">Variação estimada do preço quando a distância do centro dobra, com as outras características fixas. Linhas: intervalo de confiança de 95%, com erros padrão agrupados por anúncio.</p>
-        <p>Só com a distância, dobrar a distância derruba o preço entre 4,9% (Lisboa) e 18,0% (Atenas). Com os índices de atrações e restaurantes no modelo, o efeito da distância some em Amsterdã (−0,2%), Paris (+0,3%) e Londres (+3,1%). Continua negativo em Budapeste (−9,3%), Viena (−5,5%) e Atenas (−3,9%). Em boa parte da Europa, o que encarece a diária é a vizinhança, não o quilômetro até a praça central. Os índices e a distância andam juntos, então esses números mostram como o efeito se divide entre eles, não um efeito causal de cada um.</p>
+        <p>Só com a distância, dobrar a distância derruba o preço entre 4,9% (Lisboa) e 18,0% (Atenas). Com os índices de atrações e restaurantes no modelo, o efeito da distância deixa de ser mensurável em Amsterdã (−0,2%), Paris (+0,3%) e Londres (+3,1%). Continua negativo em Budapeste (−9,3%), Viena (−5,5%) e Atenas (−3,9%). Em boa parte da Europa, o que encarece a diária é a vizinhança, não o quilômetro até a praça central. Os índices e a distância andam juntos, então esses números mostram como o efeito se divide entre eles, não um efeito causal de cada um.</p>
       </div>
     </section>
 
@@ -203,7 +203,7 @@ modelo <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="t
             </div>
           </div>
         </div>
-        <p class="legenda">O valor é a previsão mediana do modelo da cidade. A faixa vai do 10º ao 90º percentil dos resíduos do modelo naquela cidade: 8 em cada 10 anúncios com essas características ficariam nela.</p>
+        <p class="legenda">O valor é a previsão mediana do modelo da cidade. A faixa vai do 10º ao 90º percentil dos resíduos do modelo naquela cidade: 8 em cada 10 anúncios usados no ajuste ficaram nessa faixa.</p>
       </div>
     </section>
 

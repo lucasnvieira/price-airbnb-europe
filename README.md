@@ -43,12 +43,35 @@ Todos os números saem de [`analysis/numbers.md`](analysis/numbers.md), gerado p
 
 ## Como rodar
 
+Use Python 3.12 ou 3.13. Os comandos abaixo partem da raiz do projeto. `AIRBNB_DATA_DIR` aponta para uma pasta de dados fora da pasta do projeto.
+
+### Linux ou macOS
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-./run_all.sh            # cerca de 30 segundos em CPU
-python -m http.server -d app 8000   # abre o jogo em http://localhost:8000
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export AIRBNB_DATA_DIR="${TMPDIR:-/tmp}/dados-airbnb"
+./run_all.sh
+python -m http.server -d app 8000
 ```
+
+### Windows com PowerShell
+
+```powershell
+$venvAirbnb = Join-Path $env:TEMP 'venv-airbnb'
+python -m venv $venvAirbnb
+$pythonAirbnb = Join-Path $venvAirbnb 'Scripts\python.exe'
+& $pythonAirbnb -m pip install -r requirements.txt
+$env:AIRBNB_DATA_DIR = Join-Path $env:TEMP 'dados-airbnb'
+foreach ($etapa in 'download', 'prepare', 'model', 'build_report') {
+    & $pythonAirbnb "src/$etapa.py"
+    if ($LASTEXITCODE -ne 0) { throw "Falha em $etapa.py" }
+}
+& $pythonAirbnb -m http.server -d app 8000
+```
+
+Abra [a página local](http://localhost:8000). O primeiro download vem do espelho do Hugging Face. Se precisar baixar os CSVs manualmente, use o [registro original no Zenodo](https://zenodo.org/records/4446043) e coloque os 20 arquivos, com os nomes originais, na subpasta `raw` de `AIRBNB_DATA_DIR`.
 
 O GitHub Actions baixa os arquivos originais, refaz os modelos e confere os números da página a cada push, e publica a pasta `app/` no GitHub Pages.
 

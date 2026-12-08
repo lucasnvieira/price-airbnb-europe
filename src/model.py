@@ -42,10 +42,11 @@ for k, (_, test) in enumerate(GroupKFold(N_FOLDS).split(d, groups=groups)):
     folds[test] = k
 
 
-def design(frame, cols):
-    X = frame[cols].astype(float).copy()
-    # A city may have no shared rooms; drop columns without variation to keep OLS full rank.
-    X = X.loc[:, X.std() > 0]
+def design(frame, cols, train_mask=None):
+    X = frame[cols].astype(float)
+    # A city may have no shared rooms in the training fold.
+    train = X if train_mask is None else X.loc[train_mask]
+    X = X.loc[:, train.std() > 0]
     return sm.add_constant(X, has_constant="add")
 
 
@@ -55,7 +56,7 @@ def fit_city_ols(cols, train_mask):
     for city, idx in d.groupby("city").indices.items():
         sub = d.iloc[idx]
         tr = train_mask[idx]
-        X = design(sub, cols)
+        X = design(sub, cols, train_mask=tr)
         model = sm.OLS(sub["log_price"].to_numpy()[tr], X.to_numpy()[tr]).fit()
         pred[idx] = X.to_numpy() @ model.params
     return pred
