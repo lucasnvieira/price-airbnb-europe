@@ -35,8 +35,11 @@ const T = EN ? {
   verdict: (r, y, m) => `Actual price: <strong>€${r}</strong> per night. You were <span class="cor-voce">${y}</span> off; the model was <span class="cor-modelo">${m}</span> off.`,
   beat: "You beat the model on this one.", lost: "The model was closer this time.", tie: "Tie.",
   scoreYou: "your typical error", scoreModel: "the model's typical error", scoreWins: "listings where you were closer",
-  final: (y, m) => y < m ? `You beat the model: your typical error was ${y}, against ${m}. Few people manage that.` :
-    `The model won: its typical error was ${m}, yours ${y}. Keep reading to see what it knows that a guess doesn't.`,
+  final: (result, y, m) => ({
+    win: `You beat the model: your typical error was ${y}, against ${m}. Few people manage that.`,
+    tie: `Tie: your typical error and the model's were both ${y}.`,
+    loss: `The model won: its typical error was ${m}, yours ${y}. Keep reading to see what it knows that a guess doesn't.`,
+  })[result],
   finalNote: "Typical error = median of the absolute percentage errors across your rounds.",
   center: "centre", mapLabel: (c) => `Map of the offers in ${c}, with the listing in blue`,
   lineLabel: "Actual price, your guess and the model's guess on a price line",
@@ -44,19 +47,19 @@ const T = EN ? {
   entireL: "entire home", privateL: "private room",
   curvesLabel: "Median price per night of entire homes by distance from the centre",
   distKm: "km from the centre", eur: (v) => `€${v}`,
-  distOnly: "distance only", withAttr: "with attraction and restaurant indices",
-  dumbLabel: "Price change when the distance from the centre doubles, with and without attraction indices",
+  distOnly: "without the indices", withAttr: "with attraction and restaurant indices",
+  dumbLabel: "Price change when the distance from the centre doubles, with and without attraction and restaurant indices",
   effects: { weekend: "Weekend stay", superhost: "Superhost", cleanliness_rating: "+0.5 star in cleanliness", guest_satisfaction_overall: "+0.5 star in rating",
     multi: "Host with 2 to 4 listings", biz: "Host with 5+ listings", bedrooms: "+1 bedroom", person_capacity: "+1 guest", private: "Private room instead of entire home" },
   effLabel: "Effect on price of each characteristic, holding the others fixed, with 95% confidence interval",
-  simOut: "per night", simRange: (a, b) => `80% of similar listings: €${a} to €${b}`,
+  simOut: "per night", simRange: (a, b) => `8 in 10 listings in the fit: €${a} to €${b}`,
   simHint: "Click on the map to move the listing.",
   infoLabel: "What the dots show",
   priceInfoLabel: "How to read the price",
   priceInfo: "<strong>How to read the price.</strong> 2019 price, per night, for a booking of 2 people, cleaning and service fees included. It is the total for the place or room, not per person. <strong>Sleeps</strong> is how many people the place holds, not the size of the booking: a flat that sleeps 6 tends to cost more, even when the booking is for 2.",
   infoText: (c, n, tot) => `<strong>Each grey dot is an Airbnb listing</strong>: a random ${num(n)} of the ${num(tot)} listings found in ${c} on the 2019 weekday search. Where dots cluster, there are more listings. The cross is the centre used by the dataset's authors; the blue dot is this listing.`,
   around: "See the surroundings", back: "Back to the offers map",
-  warn: "<strong>Today's map, not 2019's.</strong> The position is approximate: Airbnb shifts listings by a few hundred metres (circle of 300 m). Click an icon to see what it is.",
+  warn: "<strong>Today's map, not 2019's.</strong> The position is approximate (circle of 300 m). Click an icon to see what it is.",
 } : {
   round: (i, n) => `Rodada ${i} de ${n}`,
   entire: "Casa ou apartamento inteiro", private: "Quarto privado",
@@ -72,8 +75,11 @@ const T = EN ? {
   verdict: (r, y, m) => `Preço real: <strong>€ ${r}</strong> por noite. Você errou <span class="cor-voce">${y}</span>; o modelo errou <span class="cor-modelo">${m}</span>.`,
   beat: "Nessa você ganhou do modelo.", lost: "Dessa vez o modelo chegou mais perto.", tie: "Empate.",
   scoreYou: "seu erro típico", scoreModel: "erro típico do modelo", scoreWins: "anúncios em que você chegou mais perto",
-  final: (y, m) => y < m ? `Você ganhou do modelo: seu erro típico foi de ${y}, contra ${m}. Pouca gente consegue.` :
-    `O modelo ganhou: o erro típico dele foi de ${m}, o seu de ${y}. Continue lendo para ver o que ele sabe que um palpite não sabe.`,
+  final: (result, y, m) => ({
+    win: `Você ganhou do modelo: seu erro típico foi de ${y}, contra ${m}. Pouca gente consegue.`,
+    tie: `Empate: seu erro típico e o do modelo foram de ${y}.`,
+    loss: `O modelo ganhou: o erro típico dele foi de ${m}, o seu de ${y}. Continue lendo para ver o que ele sabe que um palpite não sabe.`,
+  })[result],
   finalNote: "Erro típico = mediana dos erros percentuais absolutos das suas rodadas.",
   center: "centro", mapLabel: (c) => `Mapa dos anúncios de ${c}, com o anúncio em azul`,
   lineLabel: "Preço real, seu palpite e o palpite do modelo numa linha de preços",
@@ -81,19 +87,19 @@ const T = EN ? {
   entireL: "imóvel inteiro", privateL: "quarto privado",
   curvesLabel: "Preço mediano por noite de imóveis inteiros pela distância do centro",
   distKm: "km do centro", eur: (v) => `€ ${v}`,
-  distOnly: "só a distância", withAttr: "com os índices de atrações e restaurantes",
-  dumbLabel: "Variação do preço quando a distância do centro dobra, com e sem os índices de atrações",
+  distOnly: "sem os índices", withAttr: "com os índices de atrações e restaurantes",
+  dumbLabel: "Variação do preço quando a distância do centro dobra, com e sem os índices de atrações e restaurantes",
   effects: { weekend: "Estadia no fim de semana", superhost: "Superhost", cleanliness_rating: "+0,5 estrela na limpeza", guest_satisfaction_overall: "+0,5 estrela na nota",
     multi: "Anfitrião com 2 a 4 anúncios", biz: "Anfitrião com 5+ anúncios", bedrooms: "+1 quarto", person_capacity: "+1 hóspede", private: "Quarto privado em vez de imóvel inteiro" },
   effLabel: "Efeito de cada característica no preço, com as outras fixas, e intervalo de confiança de 95%",
-  simOut: "por noite", simRange: (a, b) => `80% dos anúncios parecidos: de € ${a} a € ${b}`,
+  simOut: "por noite", simRange: (a, b) => `8 em 10 anúncios do ajuste: de € ${a} a € ${b}`,
   simHint: "Clique no mapa para mudar o anúncio de lugar.",
   infoLabel: "O que os pontos mostram",
   priceInfoLabel: "Como ler o preço",
   priceInfo: "<strong>Como ler o preço.</strong> Valor de 2019, por noite, para uma reserva de 2 pessoas, com taxas de limpeza e serviço. É o total do imóvel ou quarto, não o valor por pessoa. <strong>Acomoda</strong> é quantas pessoas o lugar comporta, não o tamanho da reserva: um apartamento que acomoda 6 tende a custar mais, ainda que a reserva seja para 2.",
   infoText: (c, n, tot) => `<strong>Cada ponto cinza é um anúncio do Airbnb</strong>: ${num(n)} sorteados entre os ${num(tot)} anúncios de ${c} na busca de dias úteis de 2019. Onde os pontos se concentram, há mais anúncios. A cruz é o centro usado pelos autores da base, e o ponto azul é este anúncio.`,
   around: "Ver arredores", back: "Voltar ao mapa de anúncios",
-  warn: "<strong>Mapa de hoje, não de 2019.</strong> A posição é aproximada: o Airbnb desloca os anúncios em algumas centenas de metros (círculo de 300 m). Clique num ícone para ver o que é.",
+  warn: "<strong>Mapa de hoje, não de 2019.</strong> A posição é aproximada (círculo de 300 m). Clique num ícone para ver o que é.",
 };
 
 // ---------- helpers ----------
@@ -115,6 +121,7 @@ const EUR = EN ? "€" : "€ ";
 const eur = (v) => EUR + num(v);
 const pct = (v, d = 0) => `${num(v * 100, d)}%`;
 const signed = (v, d = 1) => (v > 0 ? "+" : "") + num(v, d) + "%";
+const guessResult = (you, model) => Math.abs(you - model) < 0.005 ? "tie" : you < model ? "win" : "loss";
 // City label for the SVG charts: flag, then the name, left-aligned.
 function cityLabel(root, c, y) {
   svg("image", { href: flagUrl(c), x: 6, y: y - 7.5, width: 20, height: 15, preserveAspectRatio: "none" }, root);
@@ -429,12 +436,13 @@ function game() {
     const L = rounds[i];
     const g = fromSlider();
     const ey = Math.abs(g / L.price - 1), em = Math.abs(L.model / L.price - 1);
-    results.push({ L, g, ey, em });
+    const outcome = guessResult(ey, em);
+    results.push({ L, g, ey, em, outcome });
     slider.disabled = true;
     el("confirmar").hidden = true;
     el("revelacao").hidden = false;
     el("veredito").innerHTML = T.verdict(num(L.price), pct(ey), pct(em)) + " " +
-      (Math.abs(ey - em) < 0.005 ? T.tie : ey < em ? T.beat : T.lost);
+      ({ win: T.beat, tie: T.tie, loss: T.lost })[outcome];
     priceLine(el("linha"), L, g);
     el("faixa-nota").innerHTML = `<span class="quadrado" style="background:var(--texto-3);opacity:0.35"></span> ${T.cityBand(cityName(L.city))}`;
     el("proximo").textContent = i === ROUNDS - 1 ? T.finish : T.next;
@@ -476,11 +484,11 @@ function game() {
     el("rodada").hidden = true;
     const f = el("final"); f.hidden = false;
     const my = median(results.map((r) => r.ey)), mm = median(results.map((r) => r.em));
-    const wins = results.filter((r) => r.ey < r.em).length;
+    const wins = results.filter((r) => r.outcome === "win").length;
     el("placar").innerHTML = `<div><strong class="cor-voce">${pct(my)}</strong><span>${T.scoreYou}</span></div>` +
       `<div><strong class="cor-modelo">${pct(mm)}</strong><span>${T.scoreModel}</span></div>` +
       `<div><strong>${wins}/${ROUNDS}</strong><span>${T.scoreWins}</span></div>`;
-    el("mensagem").textContent = T.final(pct(my), pct(mm));
+    el("mensagem").textContent = T.final(guessResult(my, mm), pct(my), pct(mm));
     el("nota-final").textContent = T.finalNote;
     const tb = el("tabela"); tb.innerHTML = "";
     for (const r of results) {

@@ -1,9 +1,11 @@
 """Paths, sources and settings shared by every step."""
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "data" / "raw"
-PROCESSED = ROOT / "data" / "processed"
+DATA_DIR = ROOT / Path(os.environ.get("AIRBNB_DATA_DIR", "data")).expanduser()
+RAW = DATA_DIR / "raw"
+PROCESSED = DATA_DIR / "processed"
 APP = ROOT / "app"
 ANALYSIS = ROOT / "analysis"
 

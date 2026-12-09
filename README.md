@@ -46,9 +46,11 @@ Todos os números saem de [`analysis/numbers.md`](analysis/numbers.md), gerado p
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-./run_all.sh            # cerca de 30 segundos em CPU
+./run_all.sh
 python -m http.server -d app 8000   # abre o jogo em http://localhost:8000
 ```
+
+No Windows, rode os quatro scripts de `src/` na ordem (`download`, `prepare`, `model`, `build_report`) no lugar do `run_all.sh`. Se o download falhar, os 20 arquivos originais estão no [registro do Zenodo](https://zenodo.org/records/4446043) e vão em `data/raw/`.
 
 O GitHub Actions baixa os arquivos originais, refaz os modelos e confere os números da página a cada push, e publica a pasta `app/` no GitHub Pages.
 

@@ -119,7 +119,7 @@ model <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="tk
         <p>To see how much each group of variables helps, I added them in blocks and measured the <strong>out-of-sample</strong> R² with 5-fold cross-validation. One detail matters here: the same listing often appears twice, in the weekday search and in the weekend search. The data has no listing id, so I identified each listing by city, coordinates, type, capacity and number of bedrooms (31,323 listings in 51,707 offers) and kept both copies in the same fold. Without this, the model would "see" the weekend price of the same flat while predicting its weekday price.</p>
         <div class="grafico" id="grafico-r2"></div>
         <p class="legenda">Share of the variation in log price explained by each block, added in the order of the legend. R² from 5-fold cross-validation grouped by listing.</p>
-        <p>The city alone explains 28.0% of the variation. Room type adds 24.3 points, and size and location about 8 points each. Everything about quality (ratings, cleanliness, superhost, host type) adds only 1.0 point, and the weekend 0.2. In total the model explains 69.9%, with a median error of 19.2%. The other 30% depends on what the data does not carry: photos, decoration, the view, the exact date and each host's pricing strategy.</p>
+        <p>The city alone explains 28.0% of the variation. Room type adds 24.3 points, and size and location about 8 points each. Everything about quality (ratings, cleanliness, superhost, host type) adds only 1.0 point, and the weekend 0.2. In total the model explains 69.9%, with a median error of 19.2%. The model leaves the other 30% unexplained, and part of it likely comes from what the data does not carry: photos, decoration, the view, the exact date and each host's pricing strategy.</p>
         <p>To check whether a linear regression leaves a lot on the table, I compared it with gradient boosting (scikit-learn's HistGradientBoosting), which captures interactions and non-linearities and also gets the coordinates. It reaches an R² of 73.6% and a median error of 17.3%, on the same folds. The gain is small, and the game and the simulator use the regression because each of its numbers has a direct reading.</p>
       </div>
     </section>
@@ -145,7 +145,7 @@ model <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="tk
         <p>But the centre here is just a point on the map. What guests pay for is being close to attractions, restaurants and transport, which tend to be in the centre. The data includes two indices built by the authors: one for attractions (from TripAdvisor) and one for restaurants, both higher the closer and more numerous they are. I compared the effect of <strong>doubling the distance from the centre</strong> in two models, one without and one with these indices.</p>
         <div class="area-grafico grafico" id="grafico-atracoes"></div>
         <p class="legenda">Estimated change in price when the distance from the centre doubles, holding the other characteristics fixed. Lines: 95% confidence interval, with standard errors clustered by listing.</p>
-        <p>With distance alone, doubling the distance cuts the price by between 4.9% (Lisbon) and 18.0% (Athens). With the attraction and restaurant indices in the model, the distance effect disappears in Amsterdam (−0.2%), Paris (+0.3%) and London (+3.1%). It stays negative in Budapest (−9.3%), Vienna (−5.5%) and Athens (−3.9%). In much of Europe, what makes a night expensive is the neighbourhood, not the kilometre to the main square. The indices and distance move together, so these numbers show how the effect splits between them, not a causal effect of each.</p>
+        <p>With distance alone, doubling the distance cuts the price by between 4.9% (Lisbon) and 18.0% (Athens). With the attraction and restaurant indices in the model, the distance effect is no longer measurable in Amsterdam (−0.2%), Paris (+0.3%) and London (+3.1%). It stays negative in Budapest (−9.3%), Vienna (−5.5%) and Athens (−3.9%). In much of Europe, what makes a night expensive is the neighbourhood, not the kilometre to the main square. The indices and distance move together, so these numbers show how the effect splits between them, not a causal effect of each.</p>
       </div>
     </section>
 
@@ -202,7 +202,7 @@ model <span class="tk-op">=</span> <span class="tk-kw">sm</span>.<span class="tk
             </div>
           </div>
         </div>
-        <p class="legenda">The value is the median prediction of the city's model. The range goes from the 10th to the 90th percentile of the model's residuals in that city: 8 in 10 listings with these characteristics would fall in it.</p>
+        <p class="legenda">The value is the median prediction of the city's model. The range goes from the 10th to the 90th percentile of the model's residuals in that city: 8 in 10 listings used in the fit fell within it.</p>
       </div>
     </section>
 
