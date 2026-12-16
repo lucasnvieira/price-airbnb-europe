@@ -23,7 +23,8 @@ function load(lang, data = null) {
   if (data) vm.runInContext(data, ctx);
   vm.runInContext(APP, ctx);
   return vm.runInContext(
-    "({ EN, T, median, guessResult, num, pct, signed, eur, logScale, poiCategory, circle, projector, cityName, shuffle })",
+    "({ EN, T, median, guessResult, num, pct, signed, eur, logScale, poiCategory, circle, projector, cityName, shuffle,"
+      + " poiPopupHtml: typeof poiPopupHtml === 'function' ? poiPopupHtml : undefined })",
     ctx,
   );
 }
@@ -154,4 +155,18 @@ test("cada cidade tem anúncios no pool e pontos no mapa", () => {
     assert.equal(DATA.resid_q[c].length, 2);
     assert.ok(DATA.resid_q[c][0] < 0 && DATA.resid_q[c][1] > 0, c);
   }
+});
+
+test("popup do mapa de ruas escapa o nome vindo do OpenStreetMap", () => {
+  // Qualquer pessoa edita nomes no OpenStreetMap; o popup não pode rodar HTML vindo dos tiles.
+  const evil = PT.poiPopupHtml({ name: '<img src=x onerror="alert(1)">', subclass: "cafe" });
+  assert.ok(!evil.includes("<img"), evil);
+  assert.equal(evil, "<strong>&lt;img src=x onerror=&quot;alert(1)&quot;&gt;</strong><br><span>café</span>");
+  assert.equal(PT.poiPopupHtml({ subclass: "<b>x</b>" }), "<strong>&lt;b&gt;x&lt;/b&gt;</strong><br><span>sem nome no mapa</span>");
+  // Nomes comuns saem como antes.
+  assert.equal(PT.poiPopupHtml({ name: "Καφενείο", "name:latin": "Kafeneio", subclass: "cafe" }),
+    "<strong>Καφενείο (Kafeneio)</strong><br><span>café</span>");
+  assert.equal(PT.poiPopupHtml({ "name:latin": "Kafeneio", subclass: "cafe" }), "<strong>Kafeneio</strong><br><span>café</span>");
+  assert.equal(EN.poiPopupHtml({ subclass: "bus_stop" }), "<strong>Bus stop</strong><br><span>no name on the map</span>");
+  assert.equal(PT.poiPopupHtml({}), "<strong>Ponto de interesse</strong><br><span>sem nome no mapa</span>");
 });
