@@ -278,6 +278,20 @@ function poiCategory(p) {
   if (hit) return hit[EN ? 1 : 0];
   return (p.subclass || p.class || "").replace(/_/g, " ");
 }
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// Popup of a clicked icon. Names and categories come from OpenStreetMap, which anyone can edit,
+// so they are escaped before going into the popup's HTML.
+// Many icons have no name in OpenStreetMap (the map then shows no label), and in Athens
+// names are in Greek: show the Latin transliteration when there is one, else the category alone.
+function poiPopupHtml(p) {
+  const name = p.name || p["name:latin"] || p.name_int || "";
+  const latin = p["name:latin"] || p.name_en || "";
+  const extra = latin && latin !== name ? ` (${latin})` : "";
+  const cat = poiCategory(p) || (EN ? "point of interest" : "ponto de interesse");
+  const noName = EN ? "no name on the map" : "sem nome no mapa";
+  return name ? `<strong>${escapeHtml(name + extra)}</strong><br><span>${escapeHtml(cat)}</span>`
+    : `<strong>${escapeHtml(cat.charAt(0).toUpperCase() + cat.slice(1))}</strong><br><span>${noName}</span>`;
+}
 
 // 64-point polygon approximating a circle of r metres around [lng, lat].
 function circle(lng, lat, r) {
@@ -330,16 +344,7 @@ function streetMap(container) {
           map.on("click", (e) => {
             const f = poisAt(e.point)[0];
             if (!f) return;
-            const p = f.properties;
-            // Many icons have no name in OpenStreetMap (the map then shows no label), and in Athens
-            // names are in Greek: show the Latin transliteration when there is one, else the category alone.
-            const name = p.name || p["name:latin"] || p.name_int || "";
-            const latin = p["name:latin"] || p.name_en || "";
-            const extra = latin && latin !== name ? ` (${latin})` : "";
-            const cat = poiCategory(p) || (EN ? "point of interest" : "ponto de interesse");
-            const noName = EN ? "no name on the map" : "sem nome no mapa";
-            popup.setLngLat(e.lngLat).setHTML(name ? `<strong>${name}${extra}</strong><br><span>${cat}</span>`
-              : `<strong>${cat.charAt(0).toUpperCase() + cat.slice(1)}</strong><br><span>${noName}</span>`).addTo(map);
+            popup.setLngLat(e.lngLat).setHTML(poiPopupHtml(f.properties)).addTo(map);
           });
         } else {
           map.jumpTo({ center: [listing.lng, listing.lat], zoom: 16 });
