@@ -83,3 +83,19 @@ def test_chave_ou_tamanho_diferente_falha(tmp_path):
     del new["cities"]["Lisbon"]["median_private"]
     code, out = compare(tmp_path, new)
     assert code != 0 and "keys differ" in out
+
+
+def test_nan_no_mesmo_lugar_conta_como_igual(tmp_path):
+    # build_report.py grava NaN na mediana de um tipo de quarto que a cidade não tem.
+    base = changed(cities__Lisbon__median_private=float("nan"))
+    a = write(tmp_path / "a.js", base)
+    b = write(tmp_path / "b.js", base)
+    done = subprocess.run([sys.executable, str(REPO / "src" / "compare.py"), str(a), str(b)],
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout + done.stderr
+    # NaN de um lado só continua sendo diferença.
+    b = write(tmp_path / "b.js", BASE)
+    done = subprocess.run([sys.executable, str(REPO / "src" / "compare.py"), str(a), str(b)],
+                          capture_output=True, text=True)
+    assert done.returncode == 1
+    assert "median_private" in done.stdout

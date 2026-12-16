@@ -21,7 +21,9 @@ def walk(a, b, path="DATA"):
         for i, (x, y) in enumerate(zip(a, b)):
             yield from walk(x, y, f"{path}[{i}]")
     elif isinstance(a, (int, float)) and not isinstance(a, bool):
-        if not math.isclose(a, b, rel_tol=5e-3, abs_tol=1e-3):
+        # NaN (a median of a room type a city lacks) never equals itself: same place, same value.
+        both_nan = isinstance(b, float) and math.isnan(a) and math.isnan(b)
+        if not both_nan and not math.isclose(a, b, rel_tol=5e-3, abs_tol=1e-3):
             yield f"{path}: {a} != {b}"
     elif a != b:
         yield f"{path}: {a!r} != {b!r}"
