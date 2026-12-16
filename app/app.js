@@ -121,7 +121,11 @@ const EUR = EN ? "€" : "€ ";
 const eur = (v) => EUR + num(v);
 const pct = (v, d = 0) => `${num(v * 100, d)}%`;
 const signed = (v, d = 1) => (v > 0 ? "+" : "") + num(v, d) + "%";
-const guessResult = (you, model) => Math.abs(you - model) < 0.005 ? "tie" : you < model ? "win" : "loss";
+// Compares the errors as the page shows them (whole percents), so the verdict matches the numbers on screen.
+const guessResult = (you, model) => {
+  const a = Math.round(you * 100), b = Math.round(model * 100);
+  return a === b ? "tie" : a < b ? "win" : "loss";
+};
 // City label for the SVG charts: flag, then the name, left-aligned.
 function cityLabel(root, c, y) {
   svg("image", { href: flagUrl(c), x: 6, y: y - 7.5, width: 20, height: 15, preserveAspectRatio: "none" }, root);
