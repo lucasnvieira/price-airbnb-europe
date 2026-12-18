@@ -53,7 +53,7 @@ test("mediana de lista par e ímpar, sem mexer na lista", () => {
   assert.equal(PT.median([0.7]), 0.7);
 });
 
-test("resultado da rodada: menor erro ganha; diferença abaixo de 0,5 ponto empata", () => {
+test("resultado da rodada: menor erro ganha; mesmo erro na tela empata", () => {
   assert.equal(PT.guessResult(0.1, 0.2), "win");
   assert.equal(PT.guessResult(0.2, 0.1), "loss");
   assert.equal(PT.guessResult(0.1, 0.104), "tie");
@@ -169,4 +169,14 @@ test("popup do mapa de ruas escapa o nome vindo do OpenStreetMap", () => {
   assert.equal(PT.poiPopupHtml({ "name:latin": "Kafeneio", subclass: "cafe" }), "<strong>Kafeneio</strong><br><span>café</span>");
   assert.equal(EN.poiPopupHtml({ subclass: "bus_stop" }), "<strong>Bus stop</strong><br><span>no name on the map</span>");
   assert.equal(PT.poiPopupHtml({}), "<strong>Ponto de interesse</strong><br><span>sem nome no mapa</span>");
+});
+
+test("resultado da rodada segue os erros arredondados que aparecem na tela", () => {
+  // 12,4% e 11,6% aparecem como "12%" e "12%": empate, e não vitória do modelo.
+  assert.equal(PT.pct(0.124), PT.pct(0.116));
+  assert.equal(PT.guessResult(0.124, 0.116), "tie");
+  // 12,49% e 12,51% aparecem como "12%" e "13%": quem tem o menor número ganha.
+  assert.notEqual(PT.pct(0.1249), PT.pct(0.1251));
+  assert.equal(PT.guessResult(0.1249, 0.1251), "win");
+  assert.equal(PT.guessResult(0.1251, 0.1249), "loss");
 });
